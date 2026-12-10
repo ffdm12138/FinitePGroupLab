@@ -96,3 +96,7 @@ The newly authored repository scaffold and original published code/docs are
 made available under [MIT](LICENSE), unless a result explicitly documents
 different applicable rights. Do not copy third-party PDFs, paper text, or
 licensed files without checking their redistribution terms.
+
+## Incremental Lake
+
+[Build only the affected Lean module](docs/incremental-lake.md): standalone CLI, local import-cone planning, and a verified example of Lake reusing unchanged outputs.
