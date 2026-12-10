@@ -146,6 +146,27 @@ def valid_path(path: str) -> bool:
         if (len(parts) == 5 and RESULT_ID.fullmatch(parts[2]) and
                 parts[3] == "evidence" and p.suffix in {".md", ".json", ".txt"}):
             return True
+    if parts[0] == "lab-platform":
+        # Source-only snapshot. Do not admit math trees or run data here.
+        relative = "/".join(parts[1:])
+        if relative in {
+            "README.md", "package.py", "run_campaign.cmd", "stop_campaign.cmd",
+            "lean-toolchain", "lakefile.toml", "lake-manifest.json",
+            ".mimocode/plugin/finite-pgroups-bridge.ts",
+        }:
+            return True
+        if not relative.startswith("tools/"):
+            return False
+        if any(part in {"history", "runtime", "v1_backup"} for part in lower[2:]):
+            return False
+        if p.suffix.lower() in {".py", ".lean", ".cmd", ".ps1", ".sh", ".mjs", ".ini", ".sql"}:
+            return True
+        if relative in {"tools/coordinator/build_request_schema.json",
+                         "tools/coordinator/handoff_schema.json"}:
+            return True
+        return re.fullmatch(
+            r"tools/coordinator/(?:tests/)?testdata/[a-z0-9_]+\.txt", relative
+        ) is not None
     if parts[0] == "papers":
         return valid_paper_path(parts, p.suffix, p.name)
     if is_public_lean_source(path):

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finite-p-groups.invalid/build-request-v1",
+  "title": "Worker build intent request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_id",
+    "task_id",
+    "run_id",
+    "worker_id",
+    "lease_id",
+    "build_kind",
+    "target",
+    "reason",
+    "priority",
+    "source_fingerprint",
+    "expected_artifact",
+    "created_at",
+    "request_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": "BUILD_REQUEST_V1"},
+    "request_id": {"type": "string", "pattern": "^BR-[A-Za-z0-9][A-Za-z0-9_-]{3,79}$"},
+    "task_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "run_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "worker_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "lease_id": {"type": "string", "pattern": "^LEASE-[A-Za-z0-9][A-Za-z0-9_-]{7,95}$"},
+    "build_kind": {"enum": ["LEAN_FILE", "LAKE_MODULE", "REQUEST_PROJECT_VALIDATION"]},
+    "target": {"type": "string", "maxLength": 300},
+    "reason": {"type": "string", "maxLength": 1000},
+    "priority": {"type": "integer", "minimum": 0, "maximum": 9},
+    "source_fingerprint": {"type": "string", "pattern": "^[0-9a-fA-F]{0,128}$"},
+    "expected_artifact": {"type": "string", "maxLength": 500},
+    "created_at": {"type": "string", "minLength": 1, "maxLength": 80},
+    "request_sha256": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"}
+  }
+}

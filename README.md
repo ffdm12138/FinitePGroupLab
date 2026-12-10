@@ -100,3 +100,7 @@ licensed files without checking their redistribution terms.
 ## Incremental Lake
 
 [Build only the affected Lean module](docs/incremental-lake.md): standalone CLI, local import-cone planning, and a verified example of Lake reusing unchanged outputs.
+
+## Mathematics lab platform
+
+[Platform source and entry points](lab-platform/README.md): coordinator, build and certification tools, and tests. The private mathematical corpus and runtime data are not included.

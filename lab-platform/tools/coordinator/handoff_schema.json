@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Architecture worker handoff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "worker_id",
+    "started_at",
+    "finished_at",
+    "result_status",
+    "files_changed",
+    "lean",
+    "findings",
+    "blockers",
+    "suggested_followups",
+    "source_impact",
+    "literature_impact",
+    "novelty_impact",
+    "notes"
+  ],
+  "properties": {
+    "task_id": {"type": "string", "minLength": 1},
+    "worker_id": {"type": "string", "minLength": 1},
+    "started_at": {"type": "string", "minLength": 1},
+    "finished_at": {"type": "string", "minLength": 1},
+    "result_status": {
+      "type": "string",
+      "enum": ["PASS", "FAIL", "PARTIAL", "BLOCKED", "NO_CHANGE"]
+    },
+    "files_changed": {"type": "array", "items": {"type": "string"}},
+    "lean": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["declarations", "build_requests", "build_results"],
+      "properties": {
+        "declarations": {"type": "array", "items": {"type": "string"}},
+        "build_requests": {"type": "array", "items": {"type": "string"}},
+        "build_results": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "findings": {"type": "array", "items": {"type": "string"}},
+    "blockers": {"type": "array", "items": {"type": "string"}},
+    "suggested_followups": {"type": "array", "items": {"type": "string"}},
+    "source_impact": {"type": "string"},
+    "literature_impact": {"type": "string"},
+    "novelty_impact": {"type": "string"},
+    "notes": {"type": "string"},
+    "statement_hash": {"type": "string"},
+    "proof_kind": {
+      "type": "string",
+      "enum": ["KERNEL_PROVED", "ORACLE", "REDUCTION", "PACKAGING", "COUNTEREXAMPLE", "INFRASTRUCTURE", "NONE"]
+    },
+    "assumptions_before": {"type": "array", "items": {"type": "string"}},
+    "assumptions_after": {"type": "array", "items": {"type": "string"}},
+    "discharged_obligations": {"type": "array", "items": {"type": "string"}},
+    "remaining_obligations": {"type": "array", "items": {"type": "string"}},
+    "checkpoint_id": {"type": "string"},
+    "attempt_id": {"type": "string"},
+    "exact_next_goal": {"type": "string"},
+    "minimal_failure_probe": {"type": "string"}
+  }
+}

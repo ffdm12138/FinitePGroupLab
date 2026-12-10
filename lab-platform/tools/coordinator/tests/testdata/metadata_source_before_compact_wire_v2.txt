@@ -1,0 +1,393 @@
+"""Fixed metadata query/source production, independent of output consumers.
+
+This owner only validates query shape and renders the exact Lean program.
+It does not parse native output, issue certificates, read a ledger or launch Lean.
+Historical public names are true aliases in bounded_metadata.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import re
+
+import build_input_manifest as inputs
+import bounded_inspection_contract as codec
+
+
+DRIVER_TEMPLATE = r'''/-! Fixed V1 metadata driver. The shared bounded-inspector codec is prepended
+by the versioned renderer. This file never serializes a theorem proof term. -/
+namespace FPG.BoundedMetadata
+
+/- Match the shared DAG's raw dotted name view. Exact components accompany
+each declaration; colliding display IDs are rejected by the consumer. -/
+def strings (names : Array Name) : Json :=
+  Json.arr (names.map fun n => toJson (n.toString (escape := false)))
+
+/- Scope is bounded source data, not thousands of nested Name applications.
+The renderer rejects newlines inside module names before joining them. -/
+def scopeData : String := __SCOPE__
+
+def structuralEdges (ci : ConstantInfo) (limit : Nat) : MetaM (Array Name × Nat) := do
+  let mut deps : NameSet := {}
+  let mut scanned := 0
+  match ci with
+  | .inductInfo value =>
+      for name in value.all ++ value.ctors do deps := deps.insert name
+  | .ctorInfo value => deps := deps.insert value.induct
+  | .recInfo value =>
+      for name in value.all do deps := deps.insert name
+      for rule in value.rules do
+        deps := deps.insert rule.ctor
+        let (names, count) ← FPG.BoundedInspection.scanConstants rule.rhs limit
+        scanned := scanned + count
+        if scanned > limit then throwError "FPG_METADATA_LIMIT:RULE_NODES"
+        for name in names do deps := deps.insert name
+  | _ => pure ()
+  return (deps.toArray.qsort Name.lt, scanned)
+
+def origin (env : Environment) (name : Name) : MetaM Name := do
+  let some index := env.getModuleIdxFor? name
+    | throwError "FPG_METADATA_MISSING_ORIGIN:{name}"
+  return env.header.modules[index.toNat]!.module
+
+def targetRow (ci : ConstantInfo) (moduleName : Name) (maxDepth maxType : Nat) : MetaM Json := do
+  let typ ← FPG.BoundedInspection.encodedExpr ci.type maxDepth maxType
+  let display := (← ppExpr ci.type).pretty
+  let axioms ← collectAxioms ci.name
+  return Json.mkObj [
+    ("name", toJson (ci.name.toString (escape := false))),
+    ("declaring_module", toJson moduleName.toString),
+    ("level_parameters", Json.arr (ci.levelParams.toArray.map fun n =>
+      Json.arr (FPG.BoundedInspection.nameParts n))),
+    ("type_expr", typ), ("type_display", toJson display),
+    ("type_display_authoritative", toJson false),
+    ("axioms", FPG.BoundedMetadata.strings (axioms.qsort Name.lt))]
+
+end FPG.BoundedMetadata
+
+run_cmd liftTermElabM do
+  let env := (← getEnv).setExporting false
+  let exports : Array Name := __EXPORTS__
+  let scope : Array Name := (FPG.BoundedMetadata.scopeData.splitOn "\n").toArray.map String.toName
+  let targetModule : Name := __TARGET_MODULE__
+  let querySha : String := __QUERY_SHA__
+  let limits : Json := __POLICY_JSON__
+  let maxDecl : Nat := __MAX_DECLARATIONS__
+  let maxExpr : Nat := __MAX_EXPRESSION_NODES__
+  let maxTotalExpr : Nat := __MAX_TOTAL_EXPRESSION_NODES__
+  let maxType : Nat := __MAX_TYPE_NODES__
+  let maxDepth : Nat := __MAX_TYPE_DEPTH__
+  let maxRecord : Nat := __MAX_RECORD_BYTES__
+  let maxBatch : Nat := __MAX_BATCH_BYTES__
+  let maxDeps : Nat := __MAX_DEPENDENCIES__
+  let maxTotalDeps : Nat := __MAX_TOTAL_DEPENDENCIES__
+  unless env.header.modules.size == scope.size do
+    throwError "FPG_METADATA_LOADED_MODULE_COUNT"
+  for moduleInfo in env.header.modules do
+    unless scope.contains moduleInfo.module do
+      throwError "FPG_METADATA_UNSELECTED_MODULE:{moduleInfo.module}"
+  let output : StateT Nat MetaM Unit := do
+    let emit := fun p r => FPG.BoundedInspection.emit p r maxRecord maxBatch
+    emit "FPG_METADATA_HEADER_V1 " (Json.mkObj [
+      ("schema", toJson "LEAN_BOUNDED_METADATA_WIRE_V1"),
+      ("query_sha256", toJson querySha), ("limits", limits),
+      ("exports", FPG.BoundedMetadata.strings exports),
+      ("target_module", toJson targetModule.toString),
+      ("type_codec", toJson "LEAN_EXPR_DAG_JSON_MDATA_ERASED_V1"),
+      ("name_codec", toJson "RAW_DOTTED_NAME_WITH_EXACT_COMPONENTS_V1"),
+      ("dependency_mode", toJson "TYPE_BODY_AND_KERNEL_STRUCTURE"),
+      ("assurance", toJson "LOADED_ENVIRONMENT_OBSERVATION_NOT_CERTIFICATION")])
+    for moduleName in scope do
+      let some index := env.getModuleIdx? moduleName
+        | throwError "FPG_METADATA_MISSING_MODULE:{moduleName}"
+      let moduleInfo := env.header.modules[index.toNat]!
+      unless moduleInfo.hasData do throwError "FPG_METADATA_MODULE_WITHOUT_DATA:{moduleName}"
+      let md := env.header.moduleData[index.toNat]!
+      let imports := md.imports.map fun i => Json.mkObj [
+        ("module", toJson i.module.toString), ("import_all", toJson i.importAll),
+        ("exported", toJson i.isExported), ("meta", toJson i.isMeta)]
+      emit "FPG_METADATA_MODULE_V1 " (Json.mkObj [
+        ("module", toJson moduleName.toString), ("has_data", toJson moduleInfo.hasData),
+        ("is_module", toJson md.isModule), ("imports", Json.arr imports)])
+    let mut todo := exports
+    let mut seen : NameSet := {}
+    let mut totalExpr := 0
+    let mut totalDeps := 0
+    while !todo.isEmpty do
+      let name := todo.back!
+      todo := todo.pop
+      if seen.contains name then continue
+      if seen.size ≥ maxDecl then throwError "FPG_METADATA_LIMIT:DECLARATIONS"
+      seen := seen.insert name
+      let some ci := env.checked.get.find? name
+        | throwError "FPG_METADATA_MISSING_CHECKED_CONSTANT:{name}"
+      let declaringModule ← FPG.BoundedMetadata.origin env name
+      unless scope.contains declaringModule do
+        throwError "FPG_METADATA_UNSELECTED_ORIGIN:{name}"
+      if exports.contains name && declaringModule != targetModule then
+        throwError "FPG_METADATA_TARGET_ORIGIN:{name}"
+      if ci.isUnsafe || ci.isPartial then throwError "FPG_METADATA_UNSAFE_DECLARATION:{name}"
+      let body := ci.value? (allowOpaque := true)
+      let (typeDeps, typeNodes) ← FPG.BoundedInspection.scanConstants ci.type maxExpr
+      let (bodyDeps, bodyNodes) ← match body with
+        | some value => FPG.BoundedInspection.scanConstants value maxExpr
+        | none => pure (#[], 0)
+      let (structuralDeps, ruleNodes) ← FPG.BoundedMetadata.structuralEdges ci maxExpr
+      let mut allDeps : NameSet := {}
+      for dep in typeDeps ++ bodyDeps ++ structuralDeps do allDeps := allDeps.insert dep
+      let deps := allDeps.toArray.qsort Name.lt
+      if deps.size > maxDeps then throwError "FPG_METADATA_LIMIT:DEPENDENCIES"
+      totalDeps := totalDeps + deps.size
+      totalExpr := totalExpr + typeNodes + bodyNodes + ruleNodes
+      if totalDeps > maxTotalDeps || totalExpr > maxTotalExpr then
+        throwError "FPG_METADATA_LIMIT:TOTAL_SCAN"
+      for dep in deps do todo := todo.push dep
+      emit "FPG_METADATA_DECL_V1 " (Json.mkObj [
+        ("name", toJson (name.toString (escape := false))),
+        ("name_components", Json.arr (FPG.BoundedInspection.nameParts name)),
+        ("declaration_kind", toJson (FPG.BoundedInspection.kind ci)),
+        ("declaring_module", toJson declaringModule.toString),
+        ("unsafe", toJson ci.isUnsafe), ("partial", toJson ci.isPartial),
+        ("body_status", toJson (if body.isSome then "PRESENT" else "NO_BODY")),
+        ("type_dependencies", FPG.BoundedMetadata.strings typeDeps),
+        ("body_dependencies", FPG.BoundedMetadata.strings bodyDeps),
+        ("structural_dependencies", FPG.BoundedMetadata.strings structuralDeps),
+        ("dependencies", FPG.BoundedMetadata.strings deps),
+        ("type_scan_nodes", toJson typeNodes), ("body_scan_nodes", toJson bodyNodes),
+        ("rule_scan_nodes", toJson ruleNodes)])
+      if exports.contains name then
+        emit "FPG_METADATA_TARGET_V1 " (← FPG.BoundedMetadata.targetRow ci declaringModule maxDepth maxType)
+    emit "FPG_METADATA_FOOTER_V1 " (Json.mkObj [
+      ("schema", toJson "LEAN_BOUNDED_METADATA_COMPLETE_V1"),
+      ("declarations", FPG.BoundedMetadata.strings (seen.toArray.qsort Name.lt)),
+      ("count", toJson seen.size), ("expression_nodes", toJson totalExpr),
+      ("dependency_edges", toJson totalDeps), ("complete", toJson true)])
+  discard <| output.run' 0
+'''
+
+
+QUERY_SCHEMA = "LEAN_BOUNDED_METADATA_QUERY_V1"
+
+
+COMPANION_QUERY_SCHEMA = "LEAN_BOUNDED_METADATA_QUERY_V2"
+
+
+REGION_COMPANION_QUERY_SCHEMA = "LEAN_BOUNDED_METADATA_QUERY_V3"
+
+
+COMPANION_QUERY_SCHEMAS = frozenset({COMPANION_QUERY_SCHEMA, REGION_COMPANION_QUERY_SCHEMA})
+
+
+COMPANION_SCHEMA = "LEAN_BOUND_SEMANTIC_INSPECTION_V1"
+
+
+COMPANION_ENCODING = "SPLIT_STRING_NAMES_V1"
+
+
+MODULE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*\Z")
+
+
+FQN = re.compile(r"[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*\Z")
+
+
+CAPS = {"max_declarations": 100000, "max_expression_nodes": 500000,
+    "max_total_expression_nodes": 16000000, "max_type_nodes": 200000,
+    "max_type_depth": 512, "max_record_bytes": 4 << 20, "max_batch_bytes": 64 << 20,
+    "max_dependencies": 10000, "max_total_dependencies": 2000000,
+    "pp_steps": 100000, "recursion_depth": 2048}
+
+
+REGION_COMPANION_HELPER = r'''namespace FPG.CompanionRegions
+
+def loadedOLean (env : Environment) (moduleName : Name) : MetaM System.FilePath := do
+  let suffix := "/" ++ (moduleName.toString (escape := false)).replace "." "/" ++ ".olean"
+  let mut loadedPaths : Array System.FilePath := #[]
+  for region in env.header.regions do
+    let path := region.filePath
+    if path.extension == some "olean" && (path.toString.replace "\\" "/").endsWith suffix then
+      loadedPaths := loadedPaths.push path
+  unless loadedPaths.size == 1 do
+    throwError "FPG_COMPANION_LOADED_OLEAN_COUNT:{moduleName}:{loadedPaths.size}"
+  return loadedPaths[0]!
+
+end FPG.CompanionRegions
+'''
+
+
+class MetadataError(ValueError):
+    pass
+
+
+def need(condition, reason):
+    if not condition:
+        raise MetadataError("BOUNDED_METADATA:" + reason)
+
+
+def query(module, fqns, *, limits=None):
+    value = _data_query(module, fqns, limits=limits)
+    need(module.startswith("FinitePGroups.") and module != "FinitePGroups.Audit.FullCertification",
+         "SINGLE_PRODUCTION_MODULE")
+    return value
+
+
+def _data_query(module, fqns, *, limits=None):
+    """Pure wire shape only; fixed nonproduction callers supply their own protocol gate."""
+    limits = dict(CAPS if limits is None else limits)
+    need(set(limits) == set(CAPS) and all(type(v) is int and 0 < v <= CAPS[k]
+         for k, v in limits.items()), "FIXED_LIMIT_CAPS")
+    codec.limits_checked({k: limits[k] for k in codec.LIMIT_KEYS})
+    need(type(module) is str and MODULE.fullmatch(module), "MODULE_NAME")
+    need(type(fqns) is list and 0 < len(fqns) <= 32 and len(set(fqns)) == len(fqns)
+         and all(type(n) is str and FQN.fullmatch(n) for n in fqns), "EXACT_TARGET_FQNS")
+    return {"schema": QUERY_SCHEMA, "target_module": module,
+            "fqns": sorted(fqns), "limits": limits}
+
+
+def checked_query(value):
+    expected = _checked_data_query(value)
+    query(value["target_module"], value["fqns"], limits=value["limits"])
+    return expected
+
+
+def local_module_scope(module, imports):
+    """The exact project import slice; no whole repository enumeration."""
+    need(type(imports) is dict and module in imports, "COMPANION_MODULE_GRAPH")
+    pending, selected = [module], set()
+    while pending:
+        name = pending.pop()
+        if name in selected:
+            continue
+        need(name.startswith("FinitePGroups.") and name in imports
+             and len(selected) < 64, "COMPANION_LOCAL_SCOPE")
+        selected.add(name)
+        need(type(imports[name]) is list, "COMPANION_MODULE_IMPORTS")
+        pending.extend(n for n in imports[name] if n.startswith("FinitePGroups."))
+    return sorted(selected)
+
+
+def query_with_companion(value, *, exports, scope_modules, loaded_regions=False):
+    """Explicit observed definitions; no claim of semantics or fresh replay."""
+    need(type(loaded_regions) is bool, "COMPANION_RESOLVER_VERSION")
+    base = _checked_data_query(value)
+    need(base["schema"] == QUERY_SCHEMA, "COMPANION_REQUIRES_V1_QUERY")
+    limits = {k: base["limits"][k] for k in sorted(codec.LIMIT_KEYS)}
+    limits["max_declarations"] = min(limits["max_declarations"], 4096)
+    limits["max_batch_bytes"] = min(limits["max_batch_bytes"], 8 << 20)
+    result = {**base, "schema": REGION_COMPANION_QUERY_SCHEMA if loaded_regions else COMPANION_QUERY_SCHEMA,
+        "semantic_inspection": {"schema": COMPANION_SCHEMA, "exports": sorted(exports),
+            "scope_modules": scope_modules, "limits": limits, "encoding": COMPANION_ENCODING}}
+    return checked_query(result)
+
+
+def _checked_data_query(value):
+    if type(value) is dict and value.get("schema") in COMPANION_QUERY_SCHEMAS:
+        need(set(value) == {"schema", "target_module", "fqns", "limits", "semantic_inspection"},
+             "COMPANION_QUERY_FIELDS")
+        base = {k: value[k] for k in ("target_module", "fqns", "limits")}
+        _checked_data_query({"schema": QUERY_SCHEMA, **base})
+        need(value["target_module"].startswith("FinitePGroups."), "COMPANION_PRODUCTION_MODULE")
+        item = value["semantic_inspection"]
+        need(type(item) is dict and set(item) == {"schema", "exports", "scope_modules", "limits", "encoding"}
+             and item["schema"] == COMPANION_SCHEMA and item["encoding"] == COMPANION_ENCODING,
+             "COMPANION_INSPECTION_FIELDS")
+        names = item["exports"]
+        need(type(names) is list and 0 < len(names) <= 32 and names == sorted(set(names))
+             and all(type(n) is str and FQN.fullmatch(n) for n in names)
+             and set(value["fqns"]) <= set(names), "COMPANION_EXACT_EXPORTS")
+        scope = item["scope_modules"]
+        need(type(scope) is list and 0 < len(scope) <= 64 and scope == sorted(set(scope))
+             and all(type(n) is str and MODULE.fullmatch(n) and n.startswith("FinitePGroups.") for n in scope)
+             and value["target_module"] in scope, "COMPANION_EXACT_LOCAL_SCOPE")
+        expected_limits = {k: value["limits"][k] for k in sorted(codec.LIMIT_KEYS)}
+        expected_limits["max_declarations"] = min(expected_limits["max_declarations"], 4096)
+        expected_limits["max_batch_bytes"] = min(expected_limits["max_batch_bytes"], 8 << 20)
+        need(item["limits"] == expected_limits, "COMPANION_FIXED_LIMITS")
+        codec.limits_checked(item["limits"])
+        return value
+    need(type(value) is dict and set(value) == {"schema", "target_module", "fqns", "limits"}
+         and value["schema"] == QUERY_SCHEMA, "QUERY_FIELDS")
+    expected = _data_query(value["target_module"], value["fqns"], limits=value["limits"])
+    need(value == expected, "QUERY_NOT_CANONICAL")
+    return expected
+
+
+def _scope(value):
+    need(type(value) is list and 0 < len(value) <= inputs.MAX_MODULES
+         and all(type(n) is str and MODULE.fullmatch(n) for n in value)
+         and value == sorted(set(value)), "EXACT_MODULE_SCOPE")
+    need({"Init", "Lean"} <= set(value), "IMPLICIT_INIT_AND_READER_SCOPE")
+    return value
+
+
+def render_source(*, query_value, scope_modules):
+    """Read the installed shared codec; the fixed driver is bound by this module."""
+    path = Path(__file__).with_name("bounded_inspector.lean")
+    shared = inputs.read_file(path, limit=inputs.MAX_SOURCE_BYTES, retain=True)[0].decode("utf-8-sig")
+    return _render_source(query_value=query_value, scope_modules=scope_modules,
+                          shared_template=shared.replace("\r\n", "\n"), driver_template=DRIVER_TEMPLATE)
+
+
+def _render_source(*, query_value, scope_modules, shared_template, driver_template):
+    checked_query(query_value)
+    return _render_data_source(query_value=query_value, scope_modules=scope_modules,
+        shared_template=shared_template, driver_template=driver_template)
+
+
+def _render_data_source(*, query_value, scope_modules, shared_template, driver_template):
+    """Use the existing codec definitions; preserve the historical V2 template.
+
+    The shared codec file and this renderer must be native retained inputs. This
+    function validates a deterministic source, not its admission or execution.
+    """
+    q = _checked_data_query(query_value)
+    _scope(scope_modules)
+    need(q["target_module"] in scope_modules, "TARGET_MODULE_SCOPE")
+    marker = "\nend FPG.BoundedInspection\n"
+    need(type(shared_template) is str and shared_template.count(marker) == 1
+         and shared_template.startswith("__IMPORTS__\nimport Lean\n"), "SHARED_CODEC_TEMPLATE")
+    support, old_driver = shared_template.split(marker)
+    need(old_driver.lstrip().startswith("run_cmd liftTermElabM do"), "SHARED_CODEC_BOUNDARY")
+    need(type(driver_template) is str and driver_template.count("run_cmd liftTermElabM do") == 1
+         and "__QUERY_SHA__" in driver_template, "FIXED_DRIVER_TEMPLATE")
+    support = support.replace("set_option pp.explicit false", "set_option pp.explicit true")
+    support = support.replace("set_option pp.notation true", "set_option pp.notation false")
+    source = support + marker + "\n" + driver_template
+    def names(values):
+        return "#[" + ", ".join(json.dumps(n) + ".toName" for n in values) + "]"
+    policy = "Json.mkObj [" + ", ".join("(" + json.dumps(k) + ", toJson (" + str(v)
+        + " : Nat))" for k, v in sorted(q["limits"].items())) + "]"
+    substitutions = {"IMPORTS": "import " + q["target_module"], "EXPORTS": names(q["fqns"]),
+        "SCOPE": json.dumps("\n".join(scope_modules)), "TARGET_MODULE": json.dumps(q["target_module"]) + ".toName",
+        "QUERY_SHA": json.dumps(codec.digest(q)), "POLICY_JSON": policy,
+        **{k.upper(): str(v) for k, v in q["limits"].items()}}
+    for key, value in substitutions.items():
+        source = source.replace("__" + key + "__", value)
+    if q["schema"] in COMPANION_QUERY_SCHEMAS:
+        item = q["semantic_inspection"]
+        need(set(item["scope_modules"]) <= set(scope_modules), "COMPANION_SCOPE_NOT_LOADED")
+        # Preserve V2's exact historical source. V3 changes only how the same
+        # extractor identifies an already loaded artifact; its real Expr records
+        # still go through the existing complete old parser.
+        data = "\nset_option pp.explicit false\nset_option pp.notation true\n"
+        for label, values in (("exports", item["exports"]), ("scope", item["scope_modules"])):
+            data += ("private def FPGCompanion" + label + "Data : String := "
+                     + json.dumps("\n".join(values)) + "\n")
+        companion = old_driver
+        if q["schema"] == REGION_COMPANION_QUERY_SCHEMA:
+            lookup = "      let path ← findOLean moduleName\n"
+            need(companion.count(lookup) == 1, "COMPANION_ORIGINAL_PATH_LOOKUP")
+            companion = companion.replace(lookup,
+                "      let path ← FPG.CompanionRegions.loadedOLean env moduleName\n", 1)
+            data += REGION_COMPANION_HELPER
+        replacements = {
+            "EXPORTS": '(FPGCompanionexportsData.splitOn "\\n").toArray.map String.toName',
+            "SCOPE": '(FPGCompanionscopeData.splitOn "\\n").toArray.map String.toName',
+            "POLICY_JSON": "Json.mkObj [" + ", ".join("(" + json.dumps(k) + ", toJson (" + str(v)
+                + " : Nat))" for k, v in sorted(item["limits"].items())) + "]",
+            **{k.upper(): str(v) for k, v in item["limits"].items()}}
+        for key, value in replacements.items():
+            companion = companion.replace("__" + key + "__", value)
+        source += data + companion
+    need(not re.search(r"__[A-Z_]+__", source), "UNEXPANDED_TEMPLATE")
+    need(len(source.encode("utf-8")) <= inputs.MAX_SOURCE_BYTES, "SOURCE_BYTES")
+    return source

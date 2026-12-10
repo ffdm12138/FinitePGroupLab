@@ -1,0 +1,493 @@
+"""Fixed, bounded metadata observation; no kernel, semantic or Main acceptance.
+
+The existing bounded inspector supplies the complete Expr/Level codec. This
+version emits exact types only for the requested declarations, and a compact
+transitive type/body/kernel-structure dependency graph for their ancestors.
+Cycles caused by inductives and constructors are legal. No proof is rendered.
+
+The caller must qualify the real native run, fixed source, stdout, complete
+input selection and checked parent provenance before using this observation.
+In particular collectAxioms uses imported artifact metadata in the pinned Lean;
+an accepted whitelist is not independent evidence of that artifact's origin.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+import re
+
+import build_input_manifest as inputs
+import theorem_tree as codec
+
+from metadata_source import (
+    CAPS,
+    COMPANION_ENCODING,
+    COMPANION_QUERY_SCHEMA,
+    COMPANION_QUERY_SCHEMAS,
+    COMPANION_SCHEMA,
+    DRIVER_TEMPLATE,
+    FQN,
+    MODULE,
+    MetadataError,
+    QUERY_SCHEMA,
+    REGION_COMPANION_HELPER,
+    REGION_COMPANION_QUERY_SCHEMA,
+    _checked_data_query,
+    _data_query,
+    _render_data_source,
+    _render_source,
+    _scope,
+    checked_query,
+    local_module_scope,
+    need,
+    query,
+    query_with_companion,
+    render_source,
+)
+
+
+# Fixed Lean code is governed by this Python module's retained source SHA.
+
+
+SCHEMA = "LEAN_BOUNDED_METADATA_OBSERVATION_V1"
+WIRE_SCHEMA = "LEAN_BOUNDED_METADATA_WIRE_V1"
+ASSURANCE = "LOADED_ENVIRONMENT_OBSERVATION_NOT_CERTIFICATION"
+MODE = "TYPE_BODY_AND_KERNEL_STRUCTURE"
+NAME_CODEC = "RAW_DOTTED_NAME_WITH_EXACT_COMPONENTS_V1"
+DATA_OBSERVATION_SCHEMA = "LEAN_BOUNDED_METADATA_DATA_OBSERVATION_V1"
+STANDARD_AXIOMS = frozenset({"propext", "Classical.choice", "Quot.sound"})
+PREFIXES = {kind: "FPG_METADATA_" + tag + "_V1 " for kind, tag in
+            (("header", "HEADER"), ("module", "MODULE"), ("declaration", "DECL"),
+             ("target", "TARGET"), ("footer", "FOOTER"))}
+EDGE_FIELDS = ("type_dependencies", "body_dependencies", "structural_dependencies")
+COUNTS = ("type_scan_nodes", "body_scan_nodes", "rule_scan_nodes")
+DECL_FIELDS = {"name", "name_components", "declaration_kind", "declaring_module",
+    "unsafe", "partial", "body_status", "dependencies", *EDGE_FIELDS, *COUNTS}
+TARGET_FIELDS = {"name", "declaring_module", "level_parameters", "type_expr",
+                 "type_display", "type_display_authoritative", "axioms"}
+
+
+# V3 reads the actual files retained by Lean's imported environment. The pinned
+# Lean frontend itself uses CompactedRegion.filePath to recover loaded artifacts.
+# It does not consult or modify LEAN_PATH and does not reconstruct expected paths.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+def _names(value, label):
+    codec.name_list(value, label, sorted_required=False)
+    return sorted(value)
+
+
+def _header(row, q):
+    expected = {"schema": WIRE_SCHEMA, "query_sha256": codec.digest(q), "limits": q["limits"],
+        "exports": q["fqns"], "target_module": q["target_module"], "type_codec": codec.TYPE_CODEC,
+        "name_codec": NAME_CODEC, "dependency_mode": MODE, "assurance": ASSURANCE}
+    need(row == expected, "HEADER_QUERY_BINDING")
+
+
+def _module(row, expected_imports):
+    need(set(row) == {"module", "has_data", "is_module", "imports"}, "MODULE_FIELDS")
+    name = row["module"]
+    need(type(name) is str and name in expected_imports and row["has_data"] is True
+         and type(row["is_module"]) is bool and type(row["imports"]) is list, "MODULE_BINDING")
+    for entry in row["imports"]:
+        need(type(entry) is dict and set(entry) == {"module", "import_all", "exported", "meta"},
+             "IMPORT_FIELDS")
+        need(entry["module"] in expected_imports
+             and all(type(entry[k]) is bool for k in ("import_all", "exported", "meta")), "IMPORT_BINDING")
+    # Lean's actual module header retains repeated imports (including implicit
+    # and explicit Init). Multiplicity adds no dependency. Preserve every raw
+    # row; the exact unique module graph below remains the authority boundary.
+    need({x["module"] for x in row["imports"]} == set(expected_imports[name]), "ACTUAL_MODULE_IMPORT_DRIFT")
+    return name
+
+
+def _declaration(row, modules, limits):
+    need(set(row) == DECL_FIELDS, "DECLARATION_FIELDS")
+    name, kind = row["name"], row["declaration_kind"]
+    need(type(name) is str and name and codec.name_text(row["name_components"]) == name,
+         "DECLARATION_NAME_COMPONENTS")
+    need(row["declaring_module"] in modules and kind in codec.KINDS, "DECLARATION_ORIGIN_OR_KIND")
+    need(row["unsafe"] is False and row["partial"] is False, "UNSAFE_OR_PARTIAL_DECLARATION")
+    present = kind in {"definition", "theorem", "opaque"}
+    need(row["body_status"] == ("PRESENT" if present else "NO_BODY"), "BODY_PRESENCE")
+    for field in (*EDGE_FIELDS, "dependencies"):
+        row[field] = _names(row[field], field)
+    need(row["dependencies"] == sorted(set().union(*(row[k] for k in EDGE_FIELDS))), "DEPENDENCY_UNION")
+    need(len(row["dependencies"]) <= limits["max_dependencies"], "DEPENDENCY_BUDGET")
+    need(present or not row["body_dependencies"], "BODY_EDGE_WITHOUT_BODY")
+    need(kind in {"inductive", "constructor", "recursor"} or not row["structural_dependencies"],
+         "UNEXPECTED_STRUCTURAL_EDGE")
+    need(all(type(row[k]) is int and 0 <= row[k] <= limits["max_expression_nodes"] for k in COUNTS),
+         "SCAN_NODE_BUDGET")
+    need(row["type_scan_nodes"] > 0 and (row["body_scan_nodes"] > 0 if present
+         else row["body_scan_nodes"] == 0), "SCAN_COMPLETENESS")
+    need(kind == "recursor" or row["rule_scan_nodes"] == 0, "UNEXPECTED_RULE_SCAN")
+    need(kind != "axiom" or name in STANDARD_AXIOMS, "UNAPPROVED_AXIOM:" + name)
+    return name
+
+
+def _target(row, declarations, q):
+    need(set(row) == TARGET_FIELDS and row["name"] in q["fqns"], "TARGET_FIELDS")
+    name = row["name"]
+    need(name in declarations and row["declaring_module"] == q["target_module"]
+         == declarations[name]["declaring_module"], "TARGET_DECLARING_MODULE")
+    need(declarations[name]["body_status"] == "PRESENT", "TARGET_WITHOUT_PROOF_OR_DEFINITION")
+    params = row["level_parameters"]
+    need(type(params) is list, "LEVEL_PARAMETERS")
+    for part in params:
+        codec.name_parts(part)
+        need(bool(part), "EMPTY_LEVEL_PARAMETER")
+    declared = {codec.canonical(part) for part in params}
+    need(len(declared) == len(params), "DUPLICATE_LEVEL_PARAMETER")
+    exact = codec.validate_expr(row["type_expr"], q["limits"])
+    need(exact["universes"] <= declared, "UNDECLARED_TYPE_UNIVERSE")
+    need(exact["constants"] == declarations[name]["type_dependencies"], "TYPE_DEPENDENCY_DRIFT")
+    need(type(row["type_display"]) is str and row["type_display"].strip()
+         and row["type_display_authoritative"] is False, "NONAUTHORITATIVE_TYPE_DISPLAY")
+    row["axioms"] = _names(row["axioms"], "AXIOMS")
+    need(set(row["axioms"]) <= STANDARD_AXIOMS, "UNAPPROVED_COLLECT_AXIOMS:" + name)
+    row["type_expr_sha256"] = codec.digest({"codec": codec.TYPE_CODEC,
+        "level_parameters": params, "expression": row["type_expr"]})
+    row["type_binder_inventory"] = codec.type_binder_inventory(row["type_expr"], params)
+    return name
+
+
+def _reachable(declarations, starts):
+    todo, seen = list(starts), set()
+    while todo:
+        name = todo.pop()
+        if name not in seen:
+            need(name in declarations, "MISSING_TRANSITIVE_DECLARATION:" + name)
+            seen.add(name)
+            todo.extend(declarations[name]["dependencies"])
+    return seen
+
+
+def _complete(footer, declarations, targets, q):
+    need(footer is not None and set(footer) == {"schema", "declarations", "count",
+         "expression_nodes", "dependency_edges", "complete"}, "FOOTER_FIELDS")
+    need(footer["schema"] == "LEAN_BOUNDED_METADATA_COMPLETE_V1" and footer["complete"] is True
+         and type(footer["count"]) is int and footer["count"] == len(declarations)
+         and _names(footer["declarations"], "FOOTER_NAMES") == sorted(declarations), "FOOTER_COVERAGE")
+    expression_nodes = sum(sum(row[k] for k in COUNTS) for row in declarations.values())
+    edges = sum(len(row["dependencies"]) for row in declarations.values())
+    need(type(footer["expression_nodes"]) is int and type(footer["dependency_edges"]) is int
+         and footer["expression_nodes"] == expression_nodes <= q["limits"]["max_total_expression_nodes"]
+         and footer["dependency_edges"] == edges <= q["limits"]["max_total_dependencies"], "TOTAL_SCAN_COUNTS")
+    need(set(targets) == set(q["fqns"]) and _reachable(declarations, q["fqns"]) == set(declarations),
+         "INCOMPLETE_OR_UNRELATED_DECLARATIONS")
+    for name, target in targets.items():
+        ancestors = _reachable(declarations, [name])
+        axioms = {n for n in ancestors if declarations[n]["declaration_kind"] == "axiom"}
+        need(set(target["axioms"]) <= axioms <= STANDARD_AXIOMS, "AXIOM_GRAPH_MISMATCH")
+        target["closure_axioms"] = sorted(axioms)
+        target["structural_extra_axioms"] = sorted(axioms - set(target["axioms"]))
+        target["transitive_declarations"] = sorted(ancestors)
+
+
+def parse_output(raw, *, query_value, expected_imports):
+    """Parse exact metadata and complete graph; native qualification is external."""
+    checked_query(query_value)
+    if query_value["schema"] in COMPANION_QUERY_SCHEMAS:
+        return _parse_companion_output(raw, query_value=query_value, expected_imports=expected_imports)
+    return _parse_data_output(raw, query_value=query_value, expected_imports=expected_imports)
+
+
+def _companion_segments(raw, limits):
+    need(type(raw) is str and len(raw.encode("utf-8")) <= limits["max_batch_bytes"], "RAW_BATCH_BUDGET")
+    first, second, begun, complete = [], [], False, False
+    for line in raw.splitlines(keepends=True):
+        if line.startswith(codec.PREFIXES["header"]):
+            need(complete and not begun, "COMPANION_SEGMENT_ORDER")
+            begun = True
+        if begun:
+            need(not line.startswith(("FPG_METADATA_", "FPG_ENV_", "FPG_RESOLVER_")),
+                 "COMPANION_MIXED_WIRE")
+            second.append(line)
+        else:
+            need(not line.startswith("FPG_BOUNDED_"), "COMPANION_SEGMENT_ORDER")
+            if line.startswith(PREFIXES["footer"]):
+                complete = True
+            first.append(line)
+    need(begun and complete and second, "COMPANION_SEGMENT_MISSING")
+    return "".join(first), "".join(second)
+
+
+def _parse_companion_output(raw, *, query_value, expected_imports):
+    item = query_value["semantic_inspection"]
+    need(item["scope_modules"] == local_module_scope(query_value["target_module"], expected_imports),
+         "COMPANION_LOCAL_IMPORT_CLOSURE")
+    first, second = _companion_segments(raw, query_value["limits"])
+    observed = _parse_data_output(first, query_value=query_value, expected_imports=expected_imports)
+    actual = codec.parse_output(second, expected_exports=item["exports"],
+        expected_scope=item["scope_modules"], limits=item["limits"])
+    for module, row in actual["modules"].items():
+        need(row["imports"] == observed["modules"][module]["imports"], "COMPANION_ACTUAL_IMPORT_DRIFT")
+    for name, row in actual["declarations"].items():
+        graph = observed["declarations"].get(name)
+        need(graph is not None and all(row[k] == graph[k] for k in
+             ("name_components", "declaring_module", "declaration_kind", "body_status",
+              "type_dependencies", "body_dependencies", "type_scan_nodes", "body_scan_nodes")),
+             "COMPANION_DECLARATION_GRAPH_DRIFT:" + name)
+        need(set(row["axioms"]) <= STANDARD_AXIOMS, "COMPANION_UNAPPROVED_AXIOM:" + name)
+        if name in observed["targets"]:
+            target = observed["targets"][name]
+            need(all(row[k] == target[k] for k in ("type_expr", "level_parameters", "axioms")),
+                 "COMPANION_TARGET_TYPE_DRIFT:" + name)
+    need(all(actual["declarations"][n]["declaring_module"] == query_value["target_module"]
+             for n in item["exports"]), "COMPANION_TARGET_ORIGIN")
+    return {**observed, "raw_sha256": hashlib.sha256(raw.encode()).hexdigest(),
+        "raw_bytes": len(raw.encode("utf-8")), "metadata_segment_sha256": observed["raw_sha256"],
+        "semantic_inspection": actual, "semantic_segment_bytes": len(second.encode("utf-8"))}
+
+
+def _parse_data_output(raw, *, query_value, expected_imports):
+    """Shared strict wire checks without any task, production or native authority."""
+    q = _checked_data_query(query_value)
+    need(type(expected_imports) is dict, "EXPECTED_IMPORTS")
+    scope = _scope(sorted(expected_imports))
+    scope_set = set(scope)
+    need(q["target_module"] in scope_set, "TARGET_MODULE_SCOPE")
+    for names in expected_imports.values():
+        need(type(names) is list and len(names) == len(set(names))
+             and set(names) <= scope_set, "EXPECTED_IMPORT_CLOSURE")
+    limits = q["limits"]
+    need(type(raw) is str and len(raw.encode("utf-8")) <= limits["max_batch_bytes"], "RAW_BATCH_BUDGET")
+    header = footer = None
+    modules, declarations, targets = {}, {}, {}
+    for line in raw.splitlines():
+        hit = next(((k, p) for k, p in PREFIXES.items() if line.startswith(p)), None)
+        if hit is None:
+            need(not line.startswith(("FPG_METADATA_", "FPG_BOUNDED_", "FPG_ENV_", "FPG_RESOLVER_")),
+                 "MIXED_OR_UNKNOWN_WIRE")
+            continue
+        kind, prefix = hit
+        need(footer is None, "TRAILING_WIRE_AFTER_FOOTER")
+        need(len((line + "\n").encode("utf-8")) <= limits["max_record_bytes"], "RAW_RECORD_BUDGET")
+        row = codec.strict_json(line[len(prefix):])
+        need(type(row) is dict, "WIRE_OBJECT")
+        if kind == "header":
+            need(header is None and not modules and not declarations, "HEADER_ORDER_OR_DUPLICATE")
+            _header(row, q)
+            header = row
+            continue
+        need(header is not None, "HEADER_MISSING")
+        if kind == "module":
+            need(not declarations and not targets, "MODULE_ORDER")
+            name = _module(row, expected_imports)
+            need(name not in modules, "DUPLICATE_MODULE")
+            modules[name] = row
+        elif kind == "declaration":
+            # The first declaration seals the module phase: MODULE_ORDER above
+            # rejects every later module, so this exact set cannot change.
+            if not declarations:
+                need(set(modules) == scope_set, "INCOMPLETE_MODULES")
+            name = _declaration(row, modules, limits)
+            need(name not in declarations and len(declarations) < limits["max_declarations"],
+                 "DECLARATION_DUPLICATE_OR_BUDGET")
+            declarations[name] = row
+        elif kind == "target":
+            name = _target(row, declarations, q)
+            need(name not in targets, "DUPLICATE_TARGET")
+            targets[name] = row
+        else:
+            footer = row
+    need(header is not None and set(modules) == scope_set, "INCOMPLETE_MODULES")
+    _complete(footer, declarations, targets, q)
+    return {"schema": SCHEMA, "query": q, "modules": modules, "declarations": declarations,
+        "targets": targets, "footer": footer, "raw_sha256": hashlib.sha256(raw.encode()).hexdigest(),
+        "raw_bytes": len(raw.encode("utf-8")),
+        "declaration_graph_sha256": codec.digest(declarations), "assurance": ASSURANCE,
+        "native_execution_qualified": False, "mathematical_acceptance": False,
+        "semantic_review": "PENDING_INDEPENDENT_REVIEW", "main_settlement": "NOT_SETTLED"}
+
+
+def bind_input_fingerprints(observation, *, manifest_reference, manifest_raw, basis_raw):
+    """Join hashes already present in the input selection, without paying lineage.
+
+    No current file IO or native evidence is verified here. Main must supply the
+    exact separately validated observer manifest, including the leaf's output.
+    """
+    need(type(observation) is dict and observation.get("schema") == SCHEMA
+         and observation.get("mathematical_acceptance") is False, "OBSERVATION_SCHEMA")
+    inputs.reference(manifest_reference)
+    need(type(manifest_raw) is bytes and 0 < len(manifest_raw) <= inputs.MAX_MANIFEST_BYTES
+         and len(manifest_raw) == manifest_reference["bytes"]
+         and hashlib.sha256(manifest_raw).hexdigest() == manifest_reference["sha256"], "MANIFEST_RAW_BINDING")
+    manifest = inputs.strict_json(manifest_raw)
+    need(type(manifest) is dict and manifest.get("schema") == inputs.SCHEMA
+         and manifest.get("build_kind") == "LEAN_FILE", "OBSERVER_INPUT_MANIFEST")
+    ref = inputs.reference(manifest.get("basis"))
+    need(type(basis_raw) is bytes and 0 < len(basis_raw) <= inputs.MAX_MANIFEST_BYTES
+         and len(basis_raw) == ref["bytes"] and hashlib.sha256(basis_raw).hexdigest() == ref["sha256"],
+         "BASIS_RAW_BINDING")
+    basis = inputs.strict_json(basis_raw)
+    need(type(basis) is dict and basis.get("schema") == inputs.BASIS_SCHEMA
+         and basis.get("scope") == inputs.BASIS_SCOPE and basis.get("toolchain") == manifest.get("toolchain")
+         and type(basis.get("modules")) is dict, "FROZEN_BASIS_SCHEMA")
+    need(set(basis["modules"]) == set(observation["modules"])
+         and manifest.get("module_closure") == sorted(basis["modules"]), "BASIS_MODULE_COVERAGE")
+    files = manifest.get("files")
+    need(type(files) is list and 0 < len(files) <= inputs.MAX_FILES, "MANIFEST_FILES")
+    indexed = {}
+    for item in files:
+        inputs.reference(item, located=True)
+        key = (item["location"], item["path"])
+        need(key not in indexed, "FILE_REFERENCE_ALIAS")
+        indexed[key] = item
+    required = [manifest["source"], {"location": "repository", **ref}]
+    for key in ("root_inputs", "toolchain_files"):
+        need(type(basis.get(key)) is list and basis[key], "BASIS_FIXED_INPUTS:" + key)
+        required.extend(basis[key])
+    for module, record in basis["modules"].items():
+        need(type(record) is dict and set(record) == {"source", "imports", "artifacts"}
+             and type(record["artifacts"]) is list and record["artifacts"], "BASIS_MODULE_FIELDS")
+        need(set(record["imports"]) == {x["module"] for x in observation["modules"][module]["imports"]},
+             "BASIS_ACTUAL_IMPORT_JOIN")
+        required.extend([record["source"], *record["artifacts"]])
+    for item in required:
+        inputs.reference(item, located=True)
+        need(indexed.get((item["location"], item["path"])) == item, "DEPENDENCY_FILE_OMITTED_OR_CHANGED")
+    target_module = observation["query"]["target_module"]
+    return {"schema": "LEAN_METADATA_INPUT_FINGERPRINT_JOIN_V1", "basis": ref,
+        "manifest": manifest_reference, "toolchain": manifest["toolchain"],
+        "module_count": len(basis["modules"]), "module_fingerprints_sha256": codec.digest(basis["modules"]),
+        "target_inputs": basis["modules"][target_module], "root_inputs": basis["root_inputs"],
+        "toolchain_input_set_sha256": codec.digest(basis["toolchain_files"]), "file_count": len(files),
+        "selected_bytes": sum(item["bytes"] for item in files),
+        "source_artifact_lineage": "REQUIRES_EXISTING_TRUSTED_PARENT_EVIDENCE",
+        "current_files_verified": False, "native_execution_qualified": False,
+        "mathematical_acceptance": False}
+
+
+SUMMARY_SCHEMA = "LEAN_BOUNDED_METADATA_SUMMARY_V1"
+SUMMARY_SCHEMA_V2 = "LEAN_BOUNDED_METADATA_SUMMARY_V2"
+
+
+def compact_summary(observation, *, stdout_reference, input_binding, summary_schema=SUMMARY_SCHEMA):
+    """Reference complete original evidence; V1 stays byte-compatible.
+
+    V2 leaves complete type Expr and non-authoritative display text in the
+    SHA-bound original target records. It does not introduce a proof cache or
+    alter parsing, native currentness, semantic review or kernel obligations.
+    """
+    need(summary_schema in {SUMMARY_SCHEMA, SUMMARY_SCHEMA_V2}, "SUMMARY_SCHEMA")
+    inputs.reference(stdout_reference)
+    need(type(observation) is dict and observation.get("schema") == SCHEMA
+         and observation.get("mathematical_acceptance") is False
+         and stdout_reference["sha256"] == observation.get("raw_sha256")
+         and stdout_reference["bytes"] == observation.get("raw_bytes"), "RAW_OBSERVATION_REFERENCE")
+    need(type(input_binding) is dict
+         and input_binding.get("schema") in {"LEAN_METADATA_INPUT_FINGERPRINT_JOIN_V1", "LEAN_METADATA_DATA_FINGERPRINT_JOIN_V1"}
+         and input_binding.get("current_files_verified") is False
+         and input_binding.get("native_execution_qualified") is False
+         and input_binding.get("mathematical_acceptance") is False, "INPUT_JOIN_NOT_AUTHORITY")
+    need(observation["declaration_graph_sha256"] == codec.digest(observation["declarations"]),
+         "DECLARATION_GRAPH_CHANGED")
+    targets = {}
+    if summary_schema == SUMMARY_SCHEMA_V2:
+        need(set(observation["targets"]) == set(observation["query"]["fqns"]), "SUMMARY_TARGET_SCOPE")
+    for name, row in observation["targets"].items():
+        omitted = {"transitive_declarations"}
+        if summary_schema == SUMMARY_SCHEMA_V2:
+            need(row["name"] == name and row["declaring_module"] == observation["declarations"][name]["declaring_module"],
+                 "SUMMARY_TARGET_IDENTITY")
+            need(row["type_expr_sha256"] == codec.digest({"codec": codec.TYPE_CODEC,
+                "level_parameters": row["level_parameters"], "expression": row["type_expr"]}),
+                 "SUMMARY_TARGET_TYPE_CHANGED")
+            need(row["type_binder_inventory"] == codec.type_binder_inventory(row["type_expr"], row["level_parameters"]),
+                 "SUMMARY_TARGET_BINDERS_CHANGED")
+            need(type(row["type_display"]) is str and row["type_display"].strip()
+                 and row["type_display_authoritative"] is False, "NONAUTHORITATIVE_TYPE_DISPLAY")
+            omitted.update(("type_expr", "type_display"))
+        targets[name] = {key: value for key, value in row.items() if key not in omitted}
+        if summary_schema == SUMMARY_SCHEMA_V2:
+            display = row["type_display"].encode("utf-8")
+            targets[name].update(complete_record_location="BOUND_STDOUT_TARGET_RECORD_BY_NAME",
+                type_display_bytes=len(display), type_display_sha256=hashlib.sha256(display).hexdigest())
+        targets[name].update(declaration_kind=observation["declarations"][name]["declaration_kind"],
+            transitive_declaration_count=len(row["transitive_declarations"]),
+            transitive_declarations_sha256=codec.digest(row["transitive_declarations"]))
+    result = {"schema": summary_schema, "query": observation["query"],
+        "targets": targets, "stdout": stdout_reference, "inputs": input_binding,
+        "declaration_graph_sha256": observation["declaration_graph_sha256"],
+        "declaration_count": len(observation["declarations"]),
+        "complete_graph_location": "BOUND_STDOUT_ROWS",
+        "approved_axioms": sorted(STANDARD_AXIOMS), "assurance": ASSURANCE,
+        "native_execution_qualified": False, "mathematical_acceptance": False,
+        "semantic_review": "PENDING_INDEPENDENT_REVIEW", "main_settlement": "NOT_SETTLED"}
+    if observation["query"]["schema"] in COMPANION_QUERY_SCHEMAS:
+        actual = observation["semantic_inspection"]
+        result["semantic_inspection"] = {
+            "schema": COMPANION_SCHEMA, "wire_schema": actual["schema"],
+            "query": observation["query"]["semantic_inspection"],
+            "segment_sha256": actual["raw_sha256"], "segment_bytes": observation["semantic_segment_bytes"],
+            "declarations_sha256": codec.digest(actual["declarations"]),
+            "declaration_count": len(actual["declarations"]),
+            "complete_records_location": "BOUND_STDOUT_SECOND_SEGMENT",
+            "fresh_kernel_replay": False, "mathematical_acceptance": False}
+    return result
+
+
+def bind_data_fingerprints(observation, *, basis_raw, data_observation):
+    """Compact hash join; Main separately authenticates the supplied native data row."""
+    need(type(observation) is dict and observation.get("schema") == SCHEMA
+         and observation.get("mathematical_acceptance") is False, "OBSERVATION_SCHEMA")
+    need(type(data_observation) is dict and data_observation.get("schema") == DATA_OBSERVATION_SCHEMA
+         and data_observation.get("compilation_closure_qualified") is False
+         and data_observation.get("parent_l2_qualified") is False
+         and data_observation.get("mathematical_acceptance") is False, "TYPED_DATA_OBSERVATION")
+    binding = data_observation.get("binding")
+    need(type(binding) is dict and set(binding) == {"schema", "basis", "query", "reader_toolchain", "reader_setup", "producer"}
+         and binding["schema"] == "LEAN_BOUNDED_METADATA_TASK_INPUTS_V1", "TYPED_DATA_BINDING")
+    for key, ref in binding.items():
+        if key != "schema":
+            inputs.reference(ref)
+    ref = binding["basis"]
+    need(type(basis_raw) is bytes and 0 < len(basis_raw) <= inputs.MAX_MANIFEST_BYTES
+         and len(basis_raw) == ref["bytes"] and hashlib.sha256(basis_raw).hexdigest() == ref["sha256"], "BASIS_RAW_BINDING")
+    basis = inputs.strict_json(basis_raw)
+    need(basis.get("schema") == inputs.BASIS_SCHEMA and basis.get("scope") == inputs.BASIS_SCOPE
+         and basis.get("toolchain") == data_observation.get("toolchain")
+         and set(basis["modules"]) == set(observation["modules"])
+         and data_observation.get("query_sha256") == codec.digest(observation["query"]), "DATA_BASIS_QUERY_BINDING")
+    for name, record in basis["modules"].items():
+        need(set(record) == {"source", "imports", "artifacts"}
+             and set(record["imports"]) == {item["module"] for item in observation["modules"][name]["imports"]},
+             "BASIS_ACTUAL_IMPORT_JOIN")
+        inputs.reference(record["source"], located=True)
+        need(type(record["artifacts"]) is list and record["artifacts"], "MODULE_ARTIFACTS")
+        for artifact in record["artifacts"]:
+            inputs.reference(artifact, located=True)
+    return {"schema": "LEAN_METADATA_DATA_FINGERPRINT_JOIN_V1", "basis": ref, "data_binding": binding,
+        "toolchain": basis["toolchain"], "selection_sha256": data_observation["selection_sha256"],
+        "module_count": len(basis["modules"]), "module_fingerprints_sha256": codec.digest(basis["modules"]),
+        "target_inputs": basis["modules"][observation["query"]["target_module"]], "root_inputs": basis["root_inputs"],
+        "file_count": data_observation["file_count"], "selected_bytes": data_observation["bytes"],
+        "source_artifact_lineage": "REQUIRES_EXISTING_TRUSTED_PARENT_EVIDENCE",
+        "current_files_verified": False, "native_execution_qualified": False, "mathematical_acceptance": False}
