@@ -27,6 +27,8 @@
 !/problems/P08-binomial-sums-over-short-intervals/short-exponent-windows.zip
 !/problems/P09-one-round-stress-divergence/R3_one_round.pdf
 !/problems/P09-one-round-stress-divergence/R3_one_round_Zenodo.zip
+!/problems/P11-one-round-stress-divergence-error-bounds/R3_uniform_error.pdf
+!/problems/P11-one-round-stress-divergence-error-bounds/R3_uniform_error_Zenodo.zip
 
 # Local state, private files, caches, credentials
 /.coord/

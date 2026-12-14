@@ -13,6 +13,8 @@ interface, not a general claim about fluid solvers or their speed.
 
 Lean entry file: `formal/R3.lean`.
 
+Related: [P11, sharp error bounds for one-round approximation](../P11-one-round-stress-divergence-error-bounds/README.md).
+
 ## Reproduction and status
 
 Use the instructions and pinned dependencies inside the ZIP. Its PDF is

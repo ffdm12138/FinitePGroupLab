@@ -68,6 +68,23 @@
           "sha256": "6922b2cf97feb675c302d700a261c1ca12e426d2b1ac8dbc4bee04ec188de3fb"
         }
       ]
+    },
+    {
+      "problem": "P11",
+      "title": "A sharp error bound for one-round approximation of a discrete stress divergence",
+      "doi": "10.5281/zenodo.25199143",
+      "files": [
+        {
+          "path": "problems/P11-one-round-stress-divergence-error-bounds/R3_uniform_error.pdf",
+          "bytes": 352855,
+          "sha256": "ffd6cffc1217fdf8af455f64497ea490343e119797d0f6cc25b1ee1c59b5c7b0"
+        },
+        {
+          "path": "problems/P11-one-round-stress-divergence-error-bounds/R3_uniform_error_Zenodo.zip",
+          "bytes": 571911,
+          "sha256": "0f01fa8dec4f713416626a7b4d9f528ad996fb9fa2be71b775fa773cb189c2c3"
+        }
+      ]
     }
   ]
 }

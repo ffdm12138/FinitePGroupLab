@@ -14,11 +14,12 @@ Yuqi Feng · [ORCID 0009-0008-8392-1919](https://orcid.org/0009-0008-8392-1919)
 | [P02](problems/P02-noninner-automorphisms/README.md) | Noninner Automorphisms of Exact Prime Order in Finite p-Groups | [PDF](problems/P02-noninner-automorphisms/P02-Citation-Revision-20261212.pdf) · [ZIP](problems/P02-noninner-automorphisms/P02-Citation-Revision-20261212-Lean-Source.zip) | [10.5281/zenodo.25127574](https://doi.org/10.5281/zenodo.25127574) |
 | [P08](problems/P08-binomial-sums-over-short-intervals/README.md) | Binomial sums over short intervals of exponents | [PDF](problems/P08-binomial-sums-over-short-intervals/short-exponent-windows.pdf) · [ZIP](problems/P08-binomial-sums-over-short-intervals/short-exponent-windows.zip) | [10.5281/zenodo.25195917](https://doi.org/10.5281/zenodo.25195917) |
 | [P09](problems/P09-one-round-stress-divergence/README.md) | Sharp one-round widths for a discrete stress divergence | [PDF](problems/P09-one-round-stress-divergence/R3_one_round.pdf) · [ZIP](problems/P09-one-round-stress-divergence/R3_one_round_Zenodo.zip) | [10.5281/zenodo.25197027](https://doi.org/10.5281/zenodo.25197027) |
+| [P11](problems/P11-one-round-stress-divergence-error-bounds/README.md) | A sharp error bound for one-round approximation of a discrete stress divergence | [PDF](problems/P11-one-round-stress-divergence-error-bounds/R3_uniform_error.pdf) · [ZIP](problems/P11-one-round-stress-divergence-error-bounds/R3_uniform_error_Zenodo.zip) | [10.5281/zenodo.25199143](https://doi.org/10.5281/zenodo.25199143) |
 
 The ZIP files match the public Zenodo archives. Each PDF is the exact paper
 inside its ZIP, rather than a separately processed copy. See the
 [SHA-256 list](releases/preprints.json) and each problem page for scope
-and reproduction instructions. The four Zenodo records specify CC BY 4.0;
+and reproduction instructions. The Zenodo records specify CC BY 4.0;
 respect the licenses and notices in each archive.
 
 **Preprint mirrors and registered results are separate.** The mirrors document
