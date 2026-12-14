@@ -77,14 +77,16 @@ PROBLEM_FOLDERS = {
     "P07": "P07-finite-p-group-structure",
     "P08": "P08-binomial-sums-over-short-intervals",
     "P09": "P09-one-round-stress-divergence",
+    "P10": "P10-maximal-fermat-sums",
     "P11": "P11-one-round-stress-divergence-error-bounds",
+    "P35": "P35-short-divisor-rigidity",
     "Shared": "Shared",
     "Thesis": "Thesis",
 }
 PREPRINT_INDEX = "releases/preprints.json"
 # Pin the reviewed paths, Zenodo version DOIs, file lengths and digests.
 # Changing the JSON alone cannot admit a new binary into the index.
-PREPRINT_INDEX_SHA256 = "d64c852ec658bd421e72c412b6b1aa7e0e404c87bbea6a17381f5305ff6aa085"
+PREPRINT_INDEX_SHA256 = "08ebc51963855ca6ee590d609c4c76f7e54979a4ec5e01abe81cfef5060a93e8"
 
 
 def checked_mirrors(files: dict[str, bytes], errors: list[str]) -> frozenset[str]:

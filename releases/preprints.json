@@ -70,6 +70,23 @@
       ]
     },
     {
+      "problem": "P10",
+      "title": "A maximal inequality for Fermat phases over composite moduli",
+      "doi": "10.5281/zenodo.25198378",
+      "files": [
+        {
+          "path": "problems/P10-maximal-fermat-sums/maximal-fermat-sums.pdf",
+          "bytes": 129722,
+          "sha256": "f9ab3ff5bd05586fc07c859cc41a39f0e54a7d09d722e479915669f9881cbbce"
+        },
+        {
+          "path": "problems/P10-maximal-fermat-sums/maximal-fermat-sums.zip",
+          "bytes": 285462,
+          "sha256": "e756eae2044e9977471ee81dedbc96c3b373bd941bc2b0ddbd280d61c7c50a1e"
+        }
+      ]
+    },
+    {
       "problem": "P11",
       "title": "A sharp error bound for one-round approximation of a discrete stress divergence",
       "doi": "10.5281/zenodo.25199143",
@@ -83,6 +100,23 @@
           "path": "problems/P11-one-round-stress-divergence-error-bounds/R3_uniform_error_Zenodo.zip",
           "bytes": 571911,
           "sha256": "0f01fa8dec4f713416626a7b4d9f528ad996fb9fa2be71b775fa773cb189c2c3"
+        }
+      ]
+    },
+    {
+      "problem": "P35",
+      "title": "Rigidity of short divisor weights on almost primes",
+      "doi": "10.5281/zenodo.25206105",
+      "files": [
+        {
+          "path": "problems/P35-short-divisor-rigidity/short-divisor-rigidity.pdf",
+          "bytes": 148101,
+          "sha256": "ea72ebf666b9c7f79c0a307c2f4af6cb9c04c7fdccda508480d64575462a623f"
+        },
+        {
+          "path": "problems/P35-short-divisor-rigidity/short-divisor-rigidity.zip",
+          "bytes": 264954,
+          "sha256": "5932e177febf88058ee9e8d58fb3074efc809d053a8b2bc5132da94023ae1c48"
         }
       ]
     }
