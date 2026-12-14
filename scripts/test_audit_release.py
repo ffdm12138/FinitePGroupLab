@@ -7,6 +7,10 @@ from pathlib import Path
 
 from audit_release import (
     LEAN_UNTRUSTED,
+    PREPRINT_INDEX,
+    PROBLEM_FOLDERS,
+    ROOT,
+    checked_mirrors,
     SECRET_PATTERNS,
     check_manifest,
     valid_path,
@@ -49,7 +53,7 @@ def make_released_item(
         "original_domain_fully_covered": False,
     }
     mod = lean_file.removesuffix(".lean").replace("/", ".")
-    docbase = f"problems/{problem}/{rid}/"
+    docbase = f"problems/{PROBLEM_FOLDERS[problem]}/{rid}/"
     files = {
         "FinitePGroupLab.lean": f"import {mod}\n".encode("ascii"),
         lean_file: source,
@@ -69,7 +73,7 @@ class PublicReleaseGateTests(unittest.TestCase):
         self.assertTrue(valid_path("FinitePGroupLab/Problems/P02/VerifiedLemma.lean"))
         self.assertTrue(valid_path("FinitePGroupLab/Shared/CommonLemma.lean"))
         self.assertTrue(valid_path("FinitePGroupLab/Thesis/ChapterOneLemma.lean"))
-        self.assertTrue(valid_path("problems/P02/verified-lemma/metadata.json"))
+        self.assertTrue(valid_path("problems/P02-noninner-automorphisms/verified-lemma/metadata.json"))
         self.assertTrue(valid_path("problems/Shared/common-lemma/HUMAN_REVIEW.md"))
         self.assertTrue(valid_path("problems/Thesis/chapter-one-lemma/evidence/axioms.txt"))
         self.assertTrue(valid_path("papers/p02-full-solution/manuscript/main.tex"))
@@ -80,15 +84,43 @@ class PublicReleaseGateTests(unittest.TestCase):
             "work/session/FRONTIER-R6/private.json",
             ".coord/state.sqlite",
             "archive/notes.md",
-            "problems/P02/unpaid/PRIVATE_CLAIM.txt",
+            "problems/P02-noninner-automorphisms/unpaid/PRIVATE_CLAIM.txt",
             "docs/../private.txt",
             "FinitePGroupLab/Problems/P02/source.pdf",
-            "problems/P02/secret-token/.env",
+            "problems/P02-noninner-automorphisms/secret-token/.env",
             "papers/p02-full-solution/manuscript/main.pdf",
             "papers/p02-full-solution/lean/DuplicateCopy.lean",
             "papers/p02-full-solution/drafts/notes.md",
         ):
             self.assertFalse(valid_path(name), name)
+
+    def test_preprint_mirrors_are_exact_and_separate(self):
+        raw = (ROOT / PREPRINT_INDEX).read_bytes()
+        entries = json.loads(raw)["preprints"]
+        files = {PREPRINT_INDEX: raw}
+        for item in entries:
+            for spec in item["files"]:
+                path = spec["path"]
+                files[path] = (ROOT / path).read_bytes()
+        errors = []
+        mirrors = checked_mirrors(files, errors)
+        self.assertEqual(errors, [])
+        self.assertEqual(len(mirrors), 2 * len(entries))
+        for path in mirrors:
+            self.assertTrue(valid_path(path, mirrors))
+            self.assertFalse(valid_path(path))
+            self.assertFalse(valid_path(path + ".zip", mirrors))
+            self.assertFalse(valid_path(path.replace("problems/", "work/"), mirrors))
+        self.assertFalse(valid_path("problems/P01/README.md", mirrors))
+        self.assertFalse(valid_path("problems/P01-unrelated-title/README.md", mirrors))
+        check_manifest({**self.empty_index(), **files}, errors)
+        self.assertEqual(errors, [])
+        path = entries[0]["files"][0]["path"]
+        self.assertNotIn(path, checked_mirrors({**files, path: b"changed"}, errors))
+        self.assertTrue(errors)
+        errors.clear()
+        self.assertFalse(checked_mirrors({**files, PREPRINT_INDEX: raw + b" "}, errors))
+        self.assertTrue(errors)
 
     def test_lean_untrusted_terms(self):
         self.assertIsNotNone(LEAN_UNTRUSTED.search("theorem a : True := by\n  sorry\n"))
@@ -112,7 +144,7 @@ class PublicReleaseGateTests(unittest.TestCase):
     def test_unlisted_lean_and_result_folder_are_blocked(self):
         files = self.empty_index()
         files["FinitePGroupLab/Problems/P02/DRAFT.lean"] = b"theorem t : True := trivial\n"
-        files["problems/P02/unlisted-theorem/README.md"] = b"draft\n"
+        files["problems/P02-noninner-automorphisms/unlisted-theorem/README.md"] = b"draft\n"
         errors = []
         check_manifest(files, errors)
         self.assertTrue(any("lacks released metadata" in e for e in errors))
@@ -162,7 +194,7 @@ class PublicReleaseGateTests(unittest.TestCase):
 
         # Even a previously valid release is refused if the human approval
         # record is missing or silently changed after approval.
-        review_path = "problems/P01/tested-local-lemma/HUMAN_REVIEW.md"
+        review_path = "problems/P01-weakly-ab-maximal-groups/tested-local-lemma/HUMAN_REVIEW.md"
         files.pop(review_path)
         errors = []
         check_manifest(files, errors)

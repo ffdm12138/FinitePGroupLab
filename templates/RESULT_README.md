@@ -22,7 +22,7 @@ results and heuristic insight.
 
 ## Formal mapping
 
-- Public repository pointer: `https://github.com/ffdm12138/FinitePGroupLab` (`problems/<Category>/<stable-result-id>/`)
+- Public repository pointer: `https://github.com/ffdm12138/FinitePGroupLab` (`problems/<number-short-title-or-category>/<stable-result-id>/`)
 
 - Public Lean source: `FinitePGroupLab/Problems/P0X/<Result>.lean` (or `Shared/` / `Thesis/`)
 - Exact full Lean constant: `FinitePGroupLab.Problems.P0X.<name>`

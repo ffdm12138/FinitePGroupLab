@@ -1,0 +1,73 @@
+{
+  "schema": "ZenodoPreprintMirrorsV1",
+  "preprints": [
+    {
+      "problem": "P01",
+      "title": "Weakly ab-maximal groups of odd prime-power order are metabelian",
+      "doi": "10.5281/zenodo.25196875",
+      "files": [
+        {
+          "path": "problems/P01-weakly-ab-maximal-groups/weakly-ab-maximal-odd-primes.pdf",
+          "bytes": 108001,
+          "sha256": "7a6a00b9e4b258a8e0ebc9277dfbc0ba374350edeee1447ae3c597cda0887a51"
+        },
+        {
+          "path": "problems/P01-weakly-ab-maximal-groups/weakly-ab-maximal-odd-primes.zip",
+          "bytes": 217332,
+          "sha256": "0d2dbe3291106e37bc5a415368e2cb36789fe54b24839754827b84dd5af3efa8"
+        }
+      ]
+    },
+    {
+      "problem": "P02",
+      "title": "Noninner Automorphisms of Exact Prime Order in Finite p-Groups",
+      "doi": "10.5281/zenodo.25127574",
+      "files": [
+        {
+          "path": "problems/P02-noninner-automorphisms/P02-Citation-Revision-20261212.pdf",
+          "bytes": 247709,
+          "sha256": "e35b6744a3d02784744d40419d1dd9c7482e621eb19cf630b2f9ca0206f8bc35"
+        },
+        {
+          "path": "problems/P02-noninner-automorphisms/P02-Citation-Revision-20261212-Lean-Source.zip",
+          "bytes": 990568,
+          "sha256": "141b014326dc1b66a2364a9908262b2904212626c5fde03df6fd043783c0f7b1"
+        }
+      ]
+    },
+    {
+      "problem": "P08",
+      "title": "Binomial sums over short intervals of exponents",
+      "doi": "10.5281/zenodo.25195917",
+      "files": [
+        {
+          "path": "problems/P08-binomial-sums-over-short-intervals/short-exponent-windows.pdf",
+          "bytes": 122638,
+          "sha256": "391ae8c489d72a799a08e19d00552109c3d213846770572dd9ce2fb864163e52"
+        },
+        {
+          "path": "problems/P08-binomial-sums-over-short-intervals/short-exponent-windows.zip",
+          "bytes": 266814,
+          "sha256": "9586c47b9655476ebf85ca4e00d5d9d8ed9e0f7855424e42f31c4e24cd8991d4"
+        }
+      ]
+    },
+    {
+      "problem": "P09",
+      "title": "Sharp one-round widths for a discrete stress divergence",
+      "doi": "10.5281/zenodo.25197027",
+      "files": [
+        {
+          "path": "problems/P09-one-round-stress-divergence/R3_one_round.pdf",
+          "bytes": 330235,
+          "sha256": "116eb2e434dda6d2906f29d20b2da3c42c2709832d4418cc30ae3d988d3faae8"
+        },
+        {
+          "path": "problems/P09-one-round-stress-divergence/R3_one_round_Zenodo.zip",
+          "bytes": 457255,
+          "sha256": "6922b2cf97feb675c302d700a261c1ca12e426d2b1ac8dbc4bee04ec188de3fb"
+        }
+      ]
+    }
+  ]
+}

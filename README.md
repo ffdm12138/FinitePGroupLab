@@ -1,37 +1,49 @@
 # FinitePGroupLab
 
-**Finite p-group mathematics · Lean 4 / Mathlib · Auditable per-theorem formal releases**
+Mathematics preprints and their reproducible Lean 4 / Mathlib companions.
+The problem IDs below are stable. Each directory includes a short title for
+readers; the Lean namespaces continue to use the original IDs.
 
-An open-source release repository for independently checked mathematical results
-arising from research on finite `p`-groups, including results connected to open
-problems. The laboratory's runtime, experiments, private research state, and
-unverified proof drafts live in a **different, non-public repository**.
+## Preprints on Zenodo
 
-**Release status:** The repository currently holds the verified publication
-infrastructure only. **No theorem, proof, or open-problem solution is claimed by
-this scaffold.** The published-result register is
-[`releases/results.json`](releases/results.json) (`results: []`, `papers: []`).
+Yuqi Feng · [ORCID 0009-0008-8392-1919](https://orcid.org/0009-0008-8392-1919)
 
-## Organization / 目录结构（每个定理单开一个文件夹）
-
-Every published theorem or lemma receives its **own dedicated folder** under
-`problems/<Category>/<result-id>/` alongside a standalone Lean module under
-`FinitePGroupLab/`:
-
-| Scope | Result directory (one folder per theorem) | Standalone Lean source | Meaning |
+| Problem | Paper | Files | Version DOI |
 | --- | --- | --- | --- |
-| `P01` | [`problems/P01/`](problems/P01/README.md) | `FinitePGroupLab/Problems/P01/<Module>.lean` | Kourovka 21.114 / weakly ab-maximal groups |
-| `P02` | [`problems/P02/`](problems/P02/README.md) | `FinitePGroupLab/Problems/P02/<Module>.lean` | Exact-order-`p` non-inner automorphisms |
-| `P05` | [`problems/P05/`](problems/P05/README.md) | `FinitePGroupLab/Problems/P05/<Module>.lean` | Maximal conjugacy-class and kernel questions |
-| `P07` | [`problems/P07/`](problems/P07/README.md) | `FinitePGroupLab/Problems/P07/<Module>.lean` | Related group and alternating-form investigations |
-| `Pxx` | `problems/Pxx/<result-id>/` | `FinitePGroupLab/Problems/Pxx/<Module>.lean` | Any numbered open problem (`P00`–`P99`) |
-| `Shared` | [`problems/Shared/`](problems/Shared/README.md) | `FinitePGroupLab/Shared/<Module>.lean` | Reusable structural lemmas shared across problems |
-| `Thesis` | [`problems/Thesis/`](problems/Thesis/README.md) | `FinitePGroupLab/Thesis/<Module>.lean` | Verified theorems from the legacy thesis asset tree |
+| [P01](problems/P01-weakly-ab-maximal-groups/README.md) | Weakly ab-maximal groups of odd prime-power order are metabelian | [PDF](problems/P01-weakly-ab-maximal-groups/weakly-ab-maximal-odd-primes.pdf) · [ZIP](problems/P01-weakly-ab-maximal-groups/weakly-ab-maximal-odd-primes.zip) | [10.5281/zenodo.25196875](https://doi.org/10.5281/zenodo.25196875) |
+| [P02](problems/P02-noninner-automorphisms/README.md) | Noninner Automorphisms of Exact Prime Order in Finite p-Groups | [PDF](problems/P02-noninner-automorphisms/P02-Citation-Revision-20261212.pdf) · [ZIP](problems/P02-noninner-automorphisms/P02-Citation-Revision-20261212-Lean-Source.zip) | [10.5281/zenodo.25127574](https://doi.org/10.5281/zenodo.25127574) |
+| [P08](problems/P08-binomial-sums-over-short-intervals/README.md) | Binomial sums over short intervals of exponents | [PDF](problems/P08-binomial-sums-over-short-intervals/short-exponent-windows.pdf) · [ZIP](problems/P08-binomial-sums-over-short-intervals/short-exponent-windows.zip) | [10.5281/zenodo.25195917](https://doi.org/10.5281/zenodo.25195917) |
+| [P09](problems/P09-one-round-stress-divergence/README.md) | Sharp one-round widths for a discrete stress divergence | [PDF](problems/P09-one-round-stress-divergence/R3_one_round.pdf) · [ZIP](problems/P09-one-round-stress-divergence/R3_one_round_Zenodo.zip) | [10.5281/zenodo.25197027](https://doi.org/10.5281/zenodo.25197027) |
 
-Inside each theorem folder `problems/<Category>/<result-id>/`:
+The ZIP files match the public Zenodo archives. Each PDF is the exact paper
+inside its ZIP, rather than a separately processed copy. See the
+[SHA-256 list](releases/preprints.json) and each problem page for scope
+and reproduction instructions. The four Zenodo records specify CC BY 4.0;
+respect the licenses and notices in each archive.
+
+**Preprint mirrors and registered results are separate.** The mirrors document
+work already made public. Automated proof checks are not human peer review.
+Permission to mirror a paper is not a signed theorem review. The independent
+[formal register](releases/results.json) currently has no entries.
+The odd-prime result does not settle the binary or general case of P01.
+
+## Problems and registered results / 目录结构
+
+- [P05-maximal-conjugacy-class-kernel](problems/P05-maximal-conjugacy-class-kernel/README.md): maximal conjugacy-class kernel questions.
+- [P07-finite-p-group-structure](problems/P07-finite-p-group-structure/README.md): related structural questions about finite `p`-groups.
+- [Shared](problems/Shared/README.md) and [Thesis](problems/Thesis/README.md)
+  retain their original names.
+
+For each formally registered result use one dedicated directory
+`problems/<number-short-title>/<result-id>/` and its standalone Lean
+module `FinitePGroupLab/Problems/Pxx/<Module>.lean`. The corresponding
+paths for `Shared` and `Thesis` use the category name without a problem
+number, e.g. `FinitePGroupLab/Shared/<Module>.lean`.
+
+Inside each theorem folder `problems/<folder>/<result-id>/`:
 
 ```text
-problems/<Category>/<result-id>/
+problems/<folder>/<result-id>/
   README.md         # exact statement S, domain assumptions, formal mapping
   proof.md          # complete human-readable mathematical proof
   metadata.json     # exact copy of the entry in releases/results.json
@@ -46,7 +58,7 @@ additionally live in `papers/<paper-id>/` (`README.md`, `metadata.json`,
 `review/HUMAN_REVIEW.md`, `reproduce/`), referencing its underlying released
 theorems in `releases/results.json` without duplicating `.lean` source files.
 
-Each public **result** must be a mathematically complete, precisely scoped
+Each **formally registered result** must be a mathematically complete, precisely scoped
 theorem or refutation, with a kernel-checked Lean proof (no `sorry`, `admit`,
 `native_decide`, or unapproved axioms), a complete human-readable proof,
 independently checked source-to-Lean semantics (`S ↔ L`), transitive parent
@@ -84,11 +96,11 @@ objects.
 
 ## 中文说明
 
-本仓库为有限 `p` 群研究项目的**独立开源发布仓库**（私有研究主库位于另外的非公开仓库）：
+本仓库将**已公开预印本的原件镜像**与**正式定理登记**分开。上表各题的 PDF 和复现 ZIP 均可直接下载。自动核验不等于人类同行评审，公开授权也不等于签署正式定理审查。
 
-- **每个定理单开一个文件夹**：公开发布的每条定理/引理独立存放在 `problems/<Category>/<result-id>/`（支持 `P00`–`P99`、`Shared`、`Thesis`），并配套唯一公开 Lean 真源 `FinitePGroupLab/.../*.lean` 与总清单 [`releases/results.json`](releases/results.json)。
+- **每个正式登记的定理单开一个文件夹**：公开发布的每条定理/引理独立存放在 `problems/<folder>/<result-id>/`（目录采用“编号-短题名”，Lean 保留原编号；另有 `Shared`、`Thesis`），并配套唯一公开 Lean 真源 `FinitePGroupLab/.../*.lean` 与总清单 [`releases/results.json`](releases/results.json)。
 - **重大突破论文包**：仅在完整问题或重大突破通过 L2 内核闭包、独立语义 L3、Main L4 及人类审签后，才可在 `papers/<paper-id>/` 组织论文与复现索引（不重复存放 `.lean` 副本）。
-- **严格区分局部引理与公开问题全解**：原始私有库的 `.coord/`、SQLite、代理租约、未验证草稿、失败实验均**不会上传**。所有文本文件统一使用 **LF** 换行计算 SHA256 并在本仓库独立复现编译与人工签字后方可发布。
+- **严格区分局部引理与公开问题全解**：原始私有库的 `.coord/`、SQLite、代理租约、未验证草稿、失败实验均**不会上传**。正文文本按 **LF** 换行计算 SHA-256；已公开预印本的 PDF、ZIP 则逐字节核对。正式定理仍须本仓库独立编译和人工签字。
 
 ## License
 

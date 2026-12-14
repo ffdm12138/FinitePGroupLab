@@ -15,7 +15,42 @@
 The internal repository ignores the entire `/opensource/` tree. Never push the
 private repository or its Git history.
 
-## Alignment with the Direct Math Asset Tree architecture
+## Public preprint mirrors (separate from formal registration)
+
+The reader-facing folder is `problems/Pxx-short-title/`. Use the
+[problem index](../README.md) to find the current name of a formerly bare
+`Pxx` directory. `Shared` and `Thesis` keep their names. IDs in
+`releases/results.json` and Lean paths such as
+`FinitePGroupLab/Problems/P01/` stay unchanged. Add the explicit mapping
+to `PROBLEM_FOLDERS` in the checker when assigning a new problem.
+
+A **mirror** is an explicitly authorized copy of an already public,
+version-specific Zenodo preprint. It is not a formal registration. Put only
+the frozen PDF and source ZIP beside the problem README. Preserve the
+original licenses. Neither the permission to publish nor automated checks
+constitute a human review or a signed acceptance of a theorem.
+
+1. Check the public version DOI, author, scope, license and filenames.
+   Fetch the public ZIP, verify its checksum against the record, and
+   inspect all files before mirroring. Do not include local additions,
+   links, caches, credentials or unpublished extensions. The PDF must be
+   the original inside the ZIP, not a regenerated or platform-processed
+   version. Do not change either file.
+2. List the exact paths, byte counts and SHA-256 values in
+   [releases/preprints.json](../releases/preprints.json). Review the
+   entire list before updating its SHA-256 pin in `scripts/audit_release.py`.
+   Negate the ignore rules only for those exact paths. All other PDFs and
+   ZIPs remain forbidden; the 5 MiB file and 32 MiB total limits still apply.
+3. Verify the staged tree, including the binary hashes and links in each
+   README. Use the ordinary commit and push hooks, with explicit publication
+   permission. The checker validates pinned bytes offline, not DOI status,
+   peer review, originality or mathematical correctness.
+4. Do not import an archive into the standalone Lean tree or list a mirror
+   as a registered result. For formal registration the full requirements
+   below still apply, including human sign-off on the exact version. Retain
+   earlier release URLs when a new Zenodo version is mirrored.
+
+## Formal registration: Direct Math Asset Tree requirements
 
 Under the laboratory's direct mathematical asset tree architecture (no legacy
 `Research -> HAND -> PROMOTION -> IN_CORE` approval pipeline):
@@ -50,7 +85,7 @@ Under the laboratory's direct mathematical asset tree architecture (no legacy
    obstruction equations, failed attempts, or formalization feedback), never
    dumping raw Lean tactics. Any manuscript referencing the formalization must
    point explicitly to `https://github.com/ffdm12138/FinitePGroupLab`, the
-   released `problems/<Category>/<result-id>/` folder, exact Lean constant FQN,
+   released `problems/<folder>/<result-id>/` folder, exact Lean constant FQN,
    and frozen `PROOF_CHAIN.json` / commit version (only after human approval and
    publication).
 7. **Version-bound human sign-off before push:** A real human inspects the exact
@@ -73,7 +108,7 @@ Every released theorem or lemma has two matching entries registered in
 `releases/results.json` (`"results"` array) and imported from `FinitePGroupLab.lean`:
 
 ```text
-problems/<Category>/<stable-result-id>/
+problems/<folder>/<stable-result-id>/
   README.md         exact theorem statement, assumptions, formal mapping
   proof.md          complete human-readable mathematical proof
   metadata.json     exact JSON object matching the manifest entry
@@ -110,8 +145,8 @@ papers/<paper-id>/
 
 Keep Lean source **single-sourced** in `FinitePGroupLab/{Problems,Shared,Thesis}/`:
 `papers/<paper-id>/lean/` stores index/mapping files (`.md`/`.json`) only, never
-duplicate `.lean` copies. Compiled PDFs, images, and LaTeX build artifacts are
-forbidden from Git by `.gitignore` and `scripts/audit_release.py`.
+duplicate `.lean` copies. Except for the exact preprint mirrors above, compiled PDFs, images,
+archives and LaTeX build artifacts are forbidden from Git by `.gitignore` and `scripts/audit_release.py`.
 
 ## Line endings (LF) and SHA256 rule
 
@@ -168,5 +203,5 @@ git push -u origin main
 - `scripts/audit_release.py` is an allowlist, LF, manifest, and heuristic secret
   gate; always inspect `git diff --cached` and enable GitHub secret scanning /
   push protection.
-- CI verifies Lean compilation in the standalone public repo; it does **not**
+- CI verifies registered Lean targets, not the contents of preprint ZIPs. It does **not**
   verify mathematical semantics (`S ↔ L`), priority, or human consent.

@@ -7,7 +7,7 @@
 *.o
 *.obj
 
-# LaTeX build outputs (never commit compiled PDFs or aux artifacts)
+# LaTeX build outputs (exclude unreviewed PDFs and all auxiliary files)
 *.aux
 *.log
 *.out
@@ -16,6 +16,17 @@
 *.fls
 *.fdb_latexmk
 *.pdf
+*.zip
+
+# Frozen Zenodo mirrors only. Also verified by scripts/audit_release.py.
+!/problems/P01-weakly-ab-maximal-groups/weakly-ab-maximal-odd-primes.pdf
+!/problems/P01-weakly-ab-maximal-groups/weakly-ab-maximal-odd-primes.zip
+!/problems/P02-noninner-automorphisms/P02-Citation-Revision-20261212.pdf
+!/problems/P02-noninner-automorphisms/P02-Citation-Revision-20261212-Lean-Source.zip
+!/problems/P08-binomial-sums-over-short-intervals/short-exponent-windows.pdf
+!/problems/P08-binomial-sums-over-short-intervals/short-exponent-windows.zip
+!/problems/P09-one-round-stress-divergence/R3_one_round.pdf
+!/problems/P09-one-round-stress-divergence/R3_one_round_Zenodo.zip
 
 # Local state, private files, caches, credentials
 /.coord/

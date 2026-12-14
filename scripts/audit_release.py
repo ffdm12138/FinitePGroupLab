@@ -68,6 +68,56 @@ RESULT_ID = re.compile(r"[a-z][a-z0-9-]{2,63}\Z")
 LEAN_STEM_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]*\Z")
 
 
+# Problem IDs and Lean module names are stable. Reader-facing directories
+# have a short title; assign a unique title when opening another problem.
+PROBLEM_FOLDERS = {
+    "P01": "P01-weakly-ab-maximal-groups",
+    "P02": "P02-noninner-automorphisms",
+    "P05": "P05-maximal-conjugacy-class-kernel",
+    "P07": "P07-finite-p-group-structure",
+    "P08": "P08-binomial-sums-over-short-intervals",
+    "P09": "P09-one-round-stress-divergence",
+    "Shared": "Shared",
+    "Thesis": "Thesis",
+}
+PREPRINT_INDEX = "releases/preprints.json"
+# Pin the reviewed paths, Zenodo version DOIs, file lengths and digests.
+# Changing the JSON alone cannot admit a new binary into the index.
+PREPRINT_INDEX_SHA256 = "a1e3dd56103acc4b5ef8c35cbced4c2ba5f390aa35d001b136d173057cc53751"
+
+
+def checked_mirrors(files: dict[str, bytes], errors: list[str]) -> frozenset[str]:
+    """Admit only the reviewed, immutable DOI pairs. No network in hooks."""
+    raw = files.get(PREPRINT_INDEX, b"")
+    if hashlib.sha256(raw).hexdigest() != PREPRINT_INDEX_SHA256:
+        errors.append("Missing or unreviewed preprint index")
+        return frozenset()
+    catalog = json.loads(raw)
+    allowed: set[str] = set()
+    for entry in catalog["preprints"]:
+        category = entry["problem"]
+        folder = PROBLEM_FOLDERS.get(category)
+        if not (PROBLEM_NUM_RE.fullmatch(category) and folder and
+                re.fullmatch(r"10\.5281/zenodo\.[1-9][0-9]+", entry["doi"])):
+            errors.append("Bad problem or version DOI in the preprint index")
+            continue
+        pair = entry["files"]
+        if sorted(PurePosixPath(f["path"]).suffix for f in pair) != [".pdf", ".zip"]:
+            errors.append(f"{category}: expected a PDF/ZIP pair")
+            continue
+        for spec in pair:
+            path = spec["path"]
+            p = PurePosixPath(path)
+            data = files.get(path)
+            if (p.parent.as_posix() != f"problems/{folder}" or path != p.as_posix()
+                    or path in allowed or data is None or len(data) != spec["bytes"]
+                    or hashlib.sha256(data).hexdigest() != spec["sha256"]):
+                errors.append(f"Missing, misplaced or changed preprint file: {path}")
+                continue
+            allowed.add(path)
+    return frozenset(allowed)
+
+
 def expected_lean_prefix(category: str) -> str:
     """Return the canonical Lean directory prefix for a problem/category."""
     if PROBLEM_NUM_RE.fullmatch(category):
@@ -107,7 +157,7 @@ def valid_paper_path(parts: tuple[str, ...], suffix: str, name: str) -> bool:
     return False
 
 
-def valid_path(path: str) -> bool:
+def valid_path(path: str, mirrors: frozenset[str] = frozenset()) -> bool:
     p = PurePosixPath(path)
     parts = p.parts
     if not parts or any(part in ("", ".", "..") for part in parts):
@@ -119,6 +169,9 @@ def valid_path(path: str) -> bool:
         return False
     if any(word in p.name.lower() for word in FORBIDDEN_NAME_PARTS):
         return False
+    if path in mirrors:
+        return (len(parts) == 3 and parts[0] == "problems" and
+                parts[1] in PROBLEM_FOLDERS.values() and p.suffix in {".pdf", ".zip"})
     if p.suffix.lower() in FORBIDDEN_SUFFIXES:
         return False
 
@@ -128,7 +181,7 @@ def valid_path(path: str) -> bool:
         return True
     if path == ".github/workflows/ci.yml":
         return True
-    if path == "releases/results.json":
+    if path in {"releases/results.json", PREPRINT_INDEX}:
         return True
     if len(parts) == 2 and parts[0] == "scripts" and p.suffix == ".py":
         return True
@@ -136,7 +189,7 @@ def valid_path(path: str) -> bool:
         return True
     if len(parts) == 2 and parts[0] == "templates" and p.suffix in {".md", ".json"}:
         return True
-    if len(parts) >= 3 and parts[0] == "problems" and CATEGORY_RE.fullmatch(parts[1]):
+    if len(parts) >= 3 and parts[0] == "problems" and parts[1] in PROBLEM_FOLDERS.values():
         if len(parts) == 3 and p.name == "README.md":
             return True
         if len(parts) == 4 and RESULT_ID.fullmatch(parts[2]) and p.name in {
@@ -271,7 +324,7 @@ def check_papers_manifest(
         if not isinstance(pid, str) or not RESULT_ID.fullmatch(pid):
             errors.append(f"Paper #{i}: bad ID")
             continue
-        if not isinstance(problem, str) or not CATEGORY_RE.fullmatch(problem):
+        if not isinstance(problem, str) or not CATEGORY_RE.fullmatch(problem) or problem not in PROBLEM_FOLDERS:
             errors.append(f"Paper {pid}: bad problem ID")
             continue
         if pid in seen_paper_ids:
@@ -357,13 +410,13 @@ def check_manifest(files: dict[str, bytes], errors: list[str]) -> None:
         if not isinstance(rid, str) or not RESULT_ID.fullmatch(rid):
             errors.append(f"Result #{i}: bad ID")
             continue
-        if not isinstance(problem, str) or not CATEGORY_RE.fullmatch(problem):
+        if not isinstance(problem, str) or not CATEGORY_RE.fullmatch(problem) or problem not in PROBLEM_FOLDERS:
             errors.append(f"Result {rid}: bad problem ID")
             continue
         if rid in seen_ids:
             errors.append(f"Repeated release ID: {rid}")
         seen_ids.add(rid)
-        declared_folders.add((problem, rid))
+        declared_folders.add((PROBLEM_FOLDERS[problem], rid))
         if result.get("status") != "RELEASED_VERIFIED":
             errors.append(f"Result {rid}: not formally released")
         if result.get("scope") not in {"LOCAL_LEMMA", "FULL_PROBLEM"}:
@@ -393,7 +446,7 @@ def check_manifest(files: dict[str, bytes], errors: list[str]) -> None:
         elif hashlib.sha256(src).hexdigest() != result.get("source_sha256"):
             errors.append(f"Result {rid}: public Lean source SHA256 mismatch")
 
-        docbase = f"problems/{problem}/{rid}/"
+        docbase = f"problems/{PROBLEM_FOLDERS[problem]}/{rid}/"
         for path in [docbase + "README.md", docbase + "proof.md",
                      docbase + "metadata.json", docbase + "HUMAN_REVIEW.md"]:
             if path not in files:
@@ -443,15 +496,16 @@ def run(mode: str) -> int:
         print(f"FAIL: {exc}", file=sys.stderr)
         return 1
     errors: list[str] = []
+    mirrors = checked_mirrors(files, errors)
     size_sum = 0
     for path, content in files.items():
-        if not valid_path(path):
+        if not valid_path(path, mirrors):
             errors.append(f"Forbidden public path: {path}")
             continue
         if len(content) > MAX_FILE_BYTES:
             errors.append(f"File exceeds 5 MiB: {path}")
         size_sum += len(content)
-        if b"\0" in content:
+        if path not in mirrors and b"\0" in content:
             errors.append(f"Non-text/binary file: {path}")
         if (path in LF_MANAGED_PATHS or PurePosixPath(path).suffix in LF_MANAGED_SUFFIXES) and b"\r\n" in content:
             errors.append(f"CRLF line ending in LF-enforced file (convert to LF before computing SHA256): {path}")
