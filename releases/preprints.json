@@ -1,5 +1,5 @@
 {
-  "schema": "ZenodoPreprintMirrorsV1",
+  "schema": "PreprintArtifactsV2",
   "preprints": [
     {
       "problem": "P01",
@@ -117,6 +117,57 @@
           "path": "problems/P35-short-divisor-rigidity/short-divisor-rigidity.zip",
           "bytes": 264954,
           "sha256": "5932e177febf88058ee9e8d58fb3074efc809d053a8b2bc5132da94023ae1c48"
+        }
+      ]
+    },
+    {
+      "problem": "P36",
+      "title": "Interpolation and singleton recovery in a continuous sieve model",
+      "github_tag": "p36-preprint-v1.0",
+      "files": [
+        {
+          "path": "problems/P36-sieve-interpolation-and-recovery/sieve-interpolation-and-recovery.pdf",
+          "bytes": 185959,
+          "sha256": "77945dd1e48cbc3aa03e08f06fd6a3a63b33d16879ada975414c89e342c164f7"
+        },
+        {
+          "path": "problems/P36-sieve-interpolation-and-recovery/sieve-interpolation-and-recovery.zip",
+          "bytes": 477090,
+          "sha256": "7df4fca11337d3d7b1f3872cef3a8805fb5c1d1b5403e8b229a456f41de72f5f"
+        }
+      ]
+    },
+    {
+      "problem": "P37",
+      "title": "A finite test for order reduction in four-stage exponential Runge-Kutta methods",
+      "github_tag": "p37-preprint-v1.0",
+      "files": [
+        {
+          "path": "problems/P37-four-stage-exponential-runge-kutta/WP2_trajectory.pdf",
+          "bytes": 322137,
+          "sha256": "d447a81943cd7814a00e4f560d8bc5f8af83c71a93eb109e4d1b0400c1753322"
+        },
+        {
+          "path": "problems/P37-four-stage-exponential-runge-kutta/WP2_trajectory_Zenodo.zip",
+          "bytes": 364553,
+          "sha256": "41070cce3665a30025e779c47cad700586360c5c7d177ab2e0c3564402c79a44"
+        }
+      ]
+    },
+    {
+      "problem": "P38",
+      "title": "Sharp field counts for kinetic fluxes with a pressure-curl constraint",
+      "github_tag": "p38-preprint-v1.0",
+      "files": [
+        {
+          "path": "problems/P38-kinetic-flux-field-counts/WP2_kinetic_fields.pdf",
+          "bytes": 306668,
+          "sha256": "60662da73c9f7b531f4a0a19c4e2df82ec4b8b8ec94f163a4606601d454ce6c3"
+        },
+        {
+          "path": "problems/P38-kinetic-flux-field-counts/WP2_kinetic_fields_Zenodo.zip",
+          "bytes": 369937,
+          "sha256": "da02a2a1c567054f473d39747468b953f92ff28fdf14706f230667a6f60d6c10"
         }
       ]
     }

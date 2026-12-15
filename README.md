@@ -119,3 +119,12 @@ licensed files without checking their redistribution terms.
 ## Mathematics lab platform
 
 [Platform source and entry points](lab-platform/README.md): coordinator, build and certification tools, and tests. The private mathematical corpus and runtime data are not included.
+
+
+## Additional preprints
+
+- [P36: Interpolation and singleton recovery in a continuous sieve model](problems/P36-sieve-interpolation-and-recovery/) ([Release](https://github.com/ffdm12138/FinitePGroupLab/releases/tag/p36-preprint-v1.0))
+- [P37: A finite test for order reduction in four-stage exponential Runge-Kutta methods](problems/P37-four-stage-exponential-runge-kutta/) ([Release](https://github.com/ffdm12138/FinitePGroupLab/releases/tag/p37-preprint-v1.0))
+- [P38: Sharp field counts for kinetic fluxes with a pressure-curl constraint](problems/P38-kinetic-flux-field-counts/) ([Release](https://github.com/ffdm12138/FinitePGroupLab/releases/tag/p38-preprint-v1.0))
+
+[File hashes](releases/preprints.json).

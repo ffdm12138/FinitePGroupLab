@@ -80,17 +80,20 @@ PROBLEM_FOLDERS = {
     "P10": "P10-maximal-fermat-sums",
     "P11": "P11-one-round-stress-divergence-error-bounds",
     "P35": "P35-short-divisor-rigidity",
+    "P36": "P36-sieve-interpolation-and-recovery",
+    "P37": "P37-four-stage-exponential-runge-kutta",
+    "P38": "P38-kinetic-flux-field-counts",
     "Shared": "Shared",
     "Thesis": "Thesis",
 }
 PREPRINT_INDEX = "releases/preprints.json"
-# Pin the reviewed paths, Zenodo version DOIs, file lengths and digests.
+# Pin the reviewed paths, publication identifiers, file lengths and digests.
 # Changing the JSON alone cannot admit a new binary into the index.
-PREPRINT_INDEX_SHA256 = "08ebc51963855ca6ee590d609c4c76f7e54979a4ec5e01abe81cfef5060a93e8"
+PREPRINT_INDEX_SHA256 = "9b129c6d66cd10c3a8dba35018703529fc20822f760a2aa8afa26e318c52da3a"
 
 
 def checked_mirrors(files: dict[str, bytes], errors: list[str]) -> frozenset[str]:
-    """Admit only the reviewed, immutable DOI pairs. No network in hooks."""
+    """Admit only the reviewed, immutable preprint pairs. No network in hooks."""
     raw = files.get(PREPRINT_INDEX, b"")
     if hashlib.sha256(raw).hexdigest() != PREPRINT_INDEX_SHA256:
         errors.append("Missing or unreviewed preprint index")
@@ -100,9 +103,14 @@ def checked_mirrors(files: dict[str, bytes], errors: list[str]) -> frozenset[str
     for entry in catalog["preprints"]:
         category = entry["problem"]
         folder = PROBLEM_FOLDERS.get(category)
-        if not (PROBLEM_NUM_RE.fullmatch(category) and folder and
-                re.fullmatch(r"10\.5281/zenodo\.[1-9][0-9]+", entry["doi"])):
-            errors.append("Bad problem or version DOI in the preprint index")
+        has_doi = "doi" in entry
+        has_tag = "github_tag" in entry
+        versioned = has_doi and not has_tag and re.fullmatch(
+            r"10\.5281/zenodo\.[1-9][0-9]+", entry["doi"])
+        github_first = has_tag and not has_doi and re.fullmatch(
+            rf"{category.lower()}-preprint-v[1-9][0-9]*\.[0-9]+", entry["github_tag"])
+        if not (PROBLEM_NUM_RE.fullmatch(category) and folder and (versioned or github_first)):
+            errors.append("Bad problem or publication identifier in the preprint index")
             continue
         pair = entry["files"]
         if sorted(PurePosixPath(f["path"]).suffix for f in pair) != [".pdf", ".zip"]:

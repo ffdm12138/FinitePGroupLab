@@ -18,7 +18,7 @@
 *.pdf
 *.zip
 
-# Frozen Zenodo mirrors only. Also verified by scripts/audit_release.py.
+# Frozen, authorized preprint files only. Also verified by scripts/audit_release.py.
 !/problems/P01-weakly-ab-maximal-groups/weakly-ab-maximal-odd-primes.pdf
 !/problems/P01-weakly-ab-maximal-groups/weakly-ab-maximal-odd-primes.zip
 !/problems/P02-noninner-automorphisms/P02-Citation-Revision-20261212.pdf
@@ -33,6 +33,12 @@
 !/problems/P11-one-round-stress-divergence-error-bounds/R3_uniform_error_Zenodo.zip
 !/problems/P35-short-divisor-rigidity/short-divisor-rigidity.pdf
 !/problems/P35-short-divisor-rigidity/short-divisor-rigidity.zip
+!/problems/P36-sieve-interpolation-and-recovery/sieve-interpolation-and-recovery.pdf
+!/problems/P36-sieve-interpolation-and-recovery/sieve-interpolation-and-recovery.zip
+!/problems/P37-four-stage-exponential-runge-kutta/WP2_trajectory.pdf
+!/problems/P37-four-stage-exponential-runge-kutta/WP2_trajectory_Zenodo.zip
+!/problems/P38-kinetic-flux-field-counts/WP2_kinetic_fields.pdf
+!/problems/P38-kinetic-flux-field-counts/WP2_kinetic_fields_Zenodo.zip
 
 # Local state, private files, caches, credentials
 /.coord/

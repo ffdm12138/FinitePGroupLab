@@ -50,6 +50,17 @@ constitute a human review or a signed acceptance of a theorem.
    below still apply, including human sign-off on the exact version. Retain
    earlier release URLs when a new Zenodo version is mirrored.
 
+## GitHub-first preprints
+
+Explicit author authorization for the exact finished files can also permit
+a GitHub-first preprint. Use the same named problem folder, immutable PDF
+and reproducibility ZIP, exact allowlist, checksum pin and offline audit as
+for a Zenodo mirror. Record the actual GitHub version tag in the preprint
+catalog; do not invent or reuse a DOI. Publish a matching GitHub prerelease
+with the same two files. This does not change formal theorem registration
+or authorize any other files. Preserve bundled licensing notices and use
+only the specific public version when adding a later Zenodo DOI.
+
 ## Formal registration: Direct Math Asset Tree requirements
 
 Under the laboratory's direct mathematical asset tree architecture (no legacy
@@ -145,7 +156,7 @@ papers/<paper-id>/
 
 Keep Lean source **single-sourced** in `FinitePGroupLab/{Problems,Shared,Thesis}/`:
 `papers/<paper-id>/lean/` stores index/mapping files (`.md`/`.json`) only, never
-duplicate `.lean` copies. Except for the exact preprint mirrors above, compiled PDFs, images,
+duplicate `.lean` copies. Except for the exact authorized preprints above, compiled PDFs, images,
 archives and LaTeX build artifacts are forbidden from Git by `.gitignore` and `scripts/audit_release.py`.
 
 ## Line endings (LF) and SHA256 rule
