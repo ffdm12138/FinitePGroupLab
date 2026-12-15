@@ -297,7 +297,8 @@
           "bytes": 577475,
           "sha256": "c716756bd9bafe2cd7f8754aa688351df6f5f3f4c6758151b7479684bb284e48"
         }
-      ]
+      ],
+      "zenodo_doi": "10.5281/zenodo.25234401"
     },
     {
       "problem": "P46",
@@ -315,6 +316,24 @@
           "sha256": "1be2188a3801db3dae3d2ccac9b9b8dca69a40691618296f542110dc9d7ba46d"
         }
       ]
+    },
+    {
+      "problem": "P47",
+      "title": "Pressure balance on a Fourier grid: exact alignment versus a small angular error",
+      "github_tag": "p47-preprint-v1.0",
+      "files": [
+        {
+          "path": "problems/P47-pressure-balance-on-a-fourier-grid/WP2_pressure_triads.pdf",
+          "bytes": 303938,
+          "sha256": "f6b60144b56aa5a6f4bce62b750c3a38f2ba5e4c7d115746652bd21ecd3a2e6b"
+        },
+        {
+          "path": "problems/P47-pressure-balance-on-a-fourier-grid/WP2_pressure_triads_Zenodo.zip",
+          "bytes": 423802,
+          "sha256": "cf3fb7a0068d8d5608e7689713a3a1efb4b0fb7f2c094246cf67a9986885a285"
+        }
+      ],
+      "zenodo_doi": "10.5281/zenodo.25238008"
     }
   ]
 }

@@ -8,4 +8,4 @@ At fixed local radius, one moving profile can correct both diagonal pure shears.
 
 The ZIP contains the frozen English manuscript and its LaTeX source, a Lean 4 project pinned to Mathlib, an independent specification, and verification and reproduction instructions. The standalone PDF is byte-identical to the archived copy. See the [SHA-256 list](../../releases/preprints.json).
 
-No Zenodo DOI is recorded for this GitHub-first version. This preprint does not change the formal theorem registry, and automated proof checking does not constitute human peer review.
+Zenodo version DOI: [10.5281/zenodo.25234401](https://doi.org/10.5281/zenodo.25234401). This preprint does not change the formal theorem registry, and automated proof checking does not constitute human peer review.
