@@ -189,7 +189,8 @@
           "bytes": 522833,
           "sha256": "d1963295637131c165abbc629c32875bfe5170d62df19239cc57ba267c4b15f5"
         }
-      ]
+      ],
+      "zenodo_doi": "10.5281/zenodo.25228193"
     },
     {
       "problem": "P40",
@@ -206,7 +207,8 @@
           "bytes": 358423,
           "sha256": "0160ed722b23ff24cde6d323c73f46d15ffc688d2098d6798de33cf4ef324464"
         }
-      ]
+      ],
+      "zenodo_doi": "10.5281/zenodo.25233590"
     },
     {
       "problem": "P41",
@@ -223,7 +225,8 @@
           "bytes": 425309,
           "sha256": "f6d7389b67844b72d0300330d389cbbd05cc812e8b80d09612e6ab552d7145db"
         }
-      ]
+      ],
+      "zenodo_doi": "10.5281/zenodo.25233778"
     },
     {
       "problem": "P42",
@@ -240,7 +243,8 @@
           "bytes": 485557,
           "sha256": "5989c341706f48eb8e7bbaa3037f37ca29739158341a5c313ae887b00f47265b"
         }
-      ]
+      ],
+      "zenodo_doi": "10.5281/zenodo.25233968"
     },
     {
       "problem": "P43",
@@ -257,7 +261,8 @@
           "bytes": 488788,
           "sha256": "679e2869775bdc2f10321bda9ad7035cebeda741cadb1b3b655400f9ca4ffbec"
         }
-      ]
+      ],
+      "zenodo_doi": "10.5281/zenodo.25234051"
     },
     {
       "problem": "P44",
@@ -273,6 +278,40 @@
           "path": "problems/P44-four-test-bound-for-diagonal-shear/WP2_diagonal_cost_Zenodo.zip",
           "bytes": 476397,
           "sha256": "07ea988152d71fefa0444177c20008d49c8881728d6d0689565b3096b4b4dc40"
+        }
+      ]
+    },
+    {
+      "problem": "P45",
+      "title": "The cost of reflection symmetry in correcting discrete shear",
+      "github_tag": "p45-preprint-v1.0",
+      "files": [
+        {
+          "path": "problems/P45-reflection-symmetry-in-discrete-shear/WP2_moving_lines.pdf",
+          "bytes": 338248,
+          "sha256": "83d9775bc156e6531c75559bee16e9d054fccb1c71abdfa71731de8ef2c7f081"
+        },
+        {
+          "path": "problems/P45-reflection-symmetry-in-discrete-shear/WP2_moving_lines_Zenodo.zip",
+          "bytes": 577475,
+          "sha256": "c716756bd9bafe2cd7f8754aa688351df6f5f3f4c6758151b7479684bb284e48"
+        }
+      ]
+    },
+    {
+      "problem": "P46",
+      "title": "Preserving interactions when correcting discrete shear",
+      "github_tag": "p46-preprint-v1.0",
+      "files": [
+        {
+          "path": "problems/P46-preserving-interactions-in-discrete-shear/WP2_crossed_shear.pdf",
+          "bytes": 320324,
+          "sha256": "382edaf6a29b663d1868878fe62ff7de4d54304d9dcf00de70d9543daaa33f46"
+        },
+        {
+          "path": "problems/P46-preserving-interactions-in-discrete-shear/WP2_crossed_shear_Zenodo.zip",
+          "bytes": 477592,
+          "sha256": "1be2188a3801db3dae3d2ccac9b9b8dca69a40691618296f542110dc9d7ba46d"
         }
       ]
     }

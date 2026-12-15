@@ -8,4 +8,4 @@ In the specified continuous sieve model, a detector with the prescribed ordinary
 
 The ZIP contains the frozen paper, pinned Lean 4 and Mathlib sources, and reproduction instructions. The standalone PDF is byte-identical to the copy inside the ZIP. See the [SHA-256 list](../../releases/preprints.json).
 
-This preprint does not change the formal theorem registry. Automated proof checking does not constitute human peer review. No Zenodo DOI is recorded for this GitHub-first version.
+This preprint does not change the formal theorem registry. Automated proof checking does not constitute human peer review. Zenodo version DOI: [10.5281/zenodo.25228193](https://doi.org/10.5281/zenodo.25228193).
