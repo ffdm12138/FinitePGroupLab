@@ -1,6 +1,6 @@
 # P37: A finite test for order reduction in four-stage exponential Runge-Kutta methods
 
-Yuqi Feng
+Yuqi Feng | [Zenodo DOI 10.5281/zenodo.25218125](https://doi.org/10.5281/zenodo.25218125)
 
 **[Read the paper (PDF)](WP2_trajectory.pdf) | [Download the Lean reproducibility package (ZIP)](WP2_trajectory_Zenodo.zip)**
 

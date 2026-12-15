@@ -1,6 +1,6 @@
 # P38: Sharp field counts for kinetic fluxes with a pressure-curl constraint
 
-Yuqi Feng
+Yuqi Feng | [Zenodo DOI 10.5281/zenodo.25218156](https://doi.org/10.5281/zenodo.25218156)
 
 **[Read the paper (PDF)](WP2_kinetic_fields.pdf) | [Download the Lean reproducibility package (ZIP)](WP2_kinetic_fields_Zenodo.zip)**
 

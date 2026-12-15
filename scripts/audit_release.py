@@ -89,7 +89,7 @@ PROBLEM_FOLDERS = {
 PREPRINT_INDEX = "releases/preprints.json"
 # Pin the reviewed paths, publication identifiers, file lengths and digests.
 # Changing the JSON alone cannot admit a new binary into the index.
-PREPRINT_INDEX_SHA256 = "9b129c6d66cd10c3a8dba35018703529fc20822f760a2aa8afa26e318c52da3a"
+PREPRINT_INDEX_SHA256 = "1efa8ed16d91b8198a234807370bfcb9b12ca6653978bc8e3af33eeb76775a0c"
 
 
 def checked_mirrors(files: dict[str, bytes], errors: list[str]) -> frozenset[str]:

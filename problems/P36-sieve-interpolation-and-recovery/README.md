@@ -1,6 +1,6 @@
 # P36: Interpolation and singleton recovery in a continuous sieve model
 
-Yuqi Feng
+Yuqi Feng | [Zenodo DOI 10.5281/zenodo.25218078](https://doi.org/10.5281/zenodo.25218078)
 
 **[Read the paper (PDF)](sieve-interpolation-and-recovery.pdf) | [Download the Lean reproducibility package (ZIP)](sieve-interpolation-and-recovery.zip)**
 
