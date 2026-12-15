@@ -334,6 +334,23 @@
         }
       ],
       "zenodo_doi": "10.5281/zenodo.25238008"
+    },
+    {
+      "problem": "P48",
+      "title": "Recovering weak acoustic pressure from velocity samples and cell fluxes",
+      "github_tag": "p48-preprint-v1.0",
+      "files": [
+        {
+          "path": "problems/P48-recovering-weak-acoustic-pressure/WP2_weak_pressure.pdf",
+          "bytes": 344908,
+          "sha256": "7f012ba89c14b1ea8ab0e0f9b35024ed70a7b66dc85f6df524329f58770d724c"
+        },
+        {
+          "path": "problems/P48-recovering-weak-acoustic-pressure/WP2_weak_pressure_Zenodo.zip",
+          "bytes": 563272,
+          "sha256": "6ff1fc6e200257b2c15207ca6315820a829a20970c8e35a2f55b5e002fb7a7fa"
+        }
+      ]
     }
   ]
 }
