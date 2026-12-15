@@ -40,6 +40,19 @@
 !/problems/P38-kinetic-flux-field-counts/WP2_kinetic_fields.pdf
 !/problems/P38-kinetic-flux-field-counts/WP2_kinetic_fields_Zenodo.zip
 
+!/problems/P39-sieve-critical-floor-exponent/sieve-factor-floors.pdf
+!/problems/P39-sieve-critical-floor-exponent/sieve-factor-floors.zip
+!/problems/P40-centered-boost-defect-of-kinetic-fluxes/WP2_boost_price.pdf
+!/problems/P40-centered-boost-defect-of-kinetic-fluxes/WP2_boost_price_Zenodo.zip
+!/problems/P41-shear-and-curl-defects-of-kinetic-fluxes/WP2_shear_curl.pdf
+!/problems/P41-shear-and-curl-defects-of-kinetic-fluxes/WP2_shear_curl_Zenodo.zip
+!/problems/P42-local-correction-of-rotational-advection/WP2_broadcast.pdf
+!/problems/P42-local-correction-of-rotational-advection/WP2_broadcast_Zenodo.zip
+!/problems/P43-eighth-order-gradient-radius/WP2_gradient_radius.pdf
+!/problems/P43-eighth-order-gradient-radius/WP2_gradient_radius_Zenodo.zip
+!/problems/P44-four-test-bound-for-diagonal-shear/WP2_diagonal_cost.pdf
+!/problems/P44-four-test-bound-for-diagonal-shear/WP2_diagonal_cost_Zenodo.zip
+
 # Local state, private files, caches, credentials
 /.coord/
 /work/

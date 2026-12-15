@@ -83,13 +83,19 @@ PROBLEM_FOLDERS = {
     "P36": "P36-sieve-interpolation-and-recovery",
     "P37": "P37-four-stage-exponential-runge-kutta",
     "P38": "P38-kinetic-flux-field-counts",
+    "P39": "P39-sieve-critical-floor-exponent",
+    "P40": "P40-centered-boost-defect-of-kinetic-fluxes",
+    "P41": "P41-shear-and-curl-defects-of-kinetic-fluxes",
+    "P42": "P42-local-correction-of-rotational-advection",
+    "P43": "P43-eighth-order-gradient-radius",
+    "P44": "P44-four-test-bound-for-diagonal-shear",
     "Shared": "Shared",
     "Thesis": "Thesis",
 }
 PREPRINT_INDEX = "releases/preprints.json"
 # Pin the reviewed paths, publication identifiers, file lengths and digests.
 # Changing the JSON alone cannot admit a new binary into the index.
-PREPRINT_INDEX_SHA256 = "1efa8ed16d91b8198a234807370bfcb9b12ca6653978bc8e3af33eeb76775a0c"
+PREPRINT_INDEX_SHA256 = "c6421742565301869698a39501cb51997c75c5dfe11bae20f15ccf9dd04333aa"
 
 
 def checked_mirrors(files: dict[str, bytes], errors: list[str]) -> frozenset[str]:

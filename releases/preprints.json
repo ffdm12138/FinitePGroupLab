@@ -173,6 +173,108 @@
         }
       ],
       "zenodo_doi": "10.5281/zenodo.25218156"
+    },
+    {
+      "problem": "P39",
+      "title": "The critical floor exponent in a continuous sieve model",
+      "github_tag": "p39-preprint-v1.0",
+      "files": [
+        {
+          "path": "problems/P39-sieve-critical-floor-exponent/sieve-factor-floors.pdf",
+          "bytes": 154042,
+          "sha256": "6c7818b82eaf6225ab1017b4575a3801876f06d26dd9db46644d263d38c44420"
+        },
+        {
+          "path": "problems/P39-sieve-critical-floor-exponent/sieve-factor-floors.zip",
+          "bytes": 522833,
+          "sha256": "d1963295637131c165abbc629c32875bfe5170d62df19239cc57ba267c4b15f5"
+        }
+      ]
+    },
+    {
+      "problem": "P40",
+      "title": "A field-count threshold for the centered boost defect of two-point kinetic fluxes",
+      "github_tag": "p40-preprint-v1.0",
+      "files": [
+        {
+          "path": "problems/P40-centered-boost-defect-of-kinetic-fluxes/WP2_boost_price.pdf",
+          "bytes": 287399,
+          "sha256": "917750d4509d9eed5ee19dfebef553aeacb1555ae5708db9e71b49740cd09f09"
+        },
+        {
+          "path": "problems/P40-centered-boost-defect-of-kinetic-fluxes/WP2_boost_price_Zenodo.zip",
+          "bytes": 358423,
+          "sha256": "0160ed722b23ff24cde6d323c73f46d15ffc688d2098d6798de33cf4ef324464"
+        }
+      ]
+    },
+    {
+      "problem": "P41",
+      "title": "Shear and curl defects of two-point kinetic fluxes: a sharp field-count trade-off",
+      "github_tag": "p41-preprint-v1.0",
+      "files": [
+        {
+          "path": "problems/P41-shear-and-curl-defects-of-kinetic-fluxes/WP2_shear_curl.pdf",
+          "bytes": 317539,
+          "sha256": "0ca4b4553b207d399999f5753b6759ea7be3bcdb96d0ba307dd2416d4056e249"
+        },
+        {
+          "path": "problems/P41-shear-and-curl-defects-of-kinetic-fluxes/WP2_shear_curl_Zenodo.zip",
+          "bytes": 425309,
+          "sha256": "f6d7389b67844b72d0300330d389cbbd05cc812e8b80d09612e6ab552d7145db"
+        }
+      ]
+    },
+    {
+      "problem": "P42",
+      "title": "Local correction of rotational advection: sharp axial bounds and a diagonal obstruction",
+      "github_tag": "p42-preprint-v1.0",
+      "files": [
+        {
+          "path": "problems/P42-local-correction-of-rotational-advection/WP2_broadcast.pdf",
+          "bytes": 340809,
+          "sha256": "2762271560dd42752ac291d1ad9f6e29a5a5f3323243b4260e239b51db3ad35a"
+        },
+        {
+          "path": "problems/P42-local-correction-of-rotational-advection/WP2_broadcast_Zenodo.zip",
+          "bytes": 485557,
+          "sha256": "5989c341706f48eb8e7bbaa3037f37ca29739158341a5c313ae887b00f47265b"
+        }
+      ]
+    },
+    {
+      "problem": "P43",
+      "title": "A sharp radius bound for eighth-order gradients with work-neutral shear correction",
+      "github_tag": "p43-preprint-v1.0",
+      "files": [
+        {
+          "path": "problems/P43-eighth-order-gradient-radius/WP2_gradient_radius.pdf",
+          "bytes": 332787,
+          "sha256": "7cf6c17a1aaf730fa165ca878462381c0e1058241576327a4e1c7f2b8bb41bec"
+        },
+        {
+          "path": "problems/P43-eighth-order-gradient-radius/WP2_gradient_radius_Zenodo.zip",
+          "bytes": 488788,
+          "sha256": "679e2869775bdc2f10321bda9ad7035cebeda741cadb1b3b655400f9ca4ffbec"
+        }
+      ]
+    },
+    {
+      "problem": "P44",
+      "title": "A sharp four-test bound for diagonal shear in rotational advection",
+      "github_tag": "p44-preprint-v1.0",
+      "files": [
+        {
+          "path": "problems/P44-four-test-bound-for-diagonal-shear/WP2_diagonal_cost.pdf",
+          "bytes": 321026,
+          "sha256": "86202af1490f25fbeb78556220e5366842eb1297b9ca739c61c3305360dc823f"
+        },
+        {
+          "path": "problems/P44-four-test-bound-for-diagonal-shear/WP2_diagonal_cost_Zenodo.zip",
+          "bytes": 476397,
+          "sha256": "07ea988152d71fefa0444177c20008d49c8881728d6d0689565b3096b4b4dc40"
+        }
+      ]
     }
   ]
 }

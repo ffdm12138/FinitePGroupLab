@@ -4,11 +4,11 @@ Mathematics preprints and their reproducible Lean 4 / Mathlib companions.
 The problem IDs below are stable. Each directory includes a short title for
 readers; the Lean namespaces continue to use the original IDs.
 
-## Preprints on Zenodo
+## Preprints
 
 Yuqi Feng · [ORCID 0009-0008-8392-1919](https://orcid.org/0009-0008-8392-1919)
 
-| Problem | Paper | Files | Version DOI |
+| Problem | Paper | Files | Version |
 | --- | --- | --- | --- |
 | [P01](problems/P01-weakly-ab-maximal-groups/README.md) | Weakly ab-maximal groups of odd prime-power order are metabelian | [PDF](problems/P01-weakly-ab-maximal-groups/weakly-ab-maximal-odd-primes.pdf) · [ZIP](problems/P01-weakly-ab-maximal-groups/weakly-ab-maximal-odd-primes.zip) | [10.5281/zenodo.25196875](https://doi.org/10.5281/zenodo.25196875) |
 | [P02](problems/P02-noninner-automorphisms/README.md) | Noninner Automorphisms of Exact Prime Order in Finite p-Groups | [PDF](problems/P02-noninner-automorphisms/P02-Citation-Revision-20261212.pdf) · [ZIP](problems/P02-noninner-automorphisms/P02-Citation-Revision-20261212-Lean-Source.zip) | [10.5281/zenodo.25127574](https://doi.org/10.5281/zenodo.25127574) |
@@ -17,17 +17,24 @@ Yuqi Feng · [ORCID 0009-0008-8392-1919](https://orcid.org/0009-0008-8392-1919)
 | [P10](problems/P10-maximal-fermat-sums/README.md) | A maximal inequality for Fermat phases over composite moduli | [PDF](problems/P10-maximal-fermat-sums/maximal-fermat-sums.pdf) · [ZIP](problems/P10-maximal-fermat-sums/maximal-fermat-sums.zip) | [10.5281/zenodo.25198378](https://doi.org/10.5281/zenodo.25198378) |
 | [P11](problems/P11-one-round-stress-divergence-error-bounds/README.md) | A sharp error bound for one-round approximation of a discrete stress divergence | [PDF](problems/P11-one-round-stress-divergence-error-bounds/R3_uniform_error.pdf) · [ZIP](problems/P11-one-round-stress-divergence-error-bounds/R3_uniform_error_Zenodo.zip) | [10.5281/zenodo.25199143](https://doi.org/10.5281/zenodo.25199143) |
 | [P35](problems/P35-short-divisor-rigidity/README.md) | Rigidity of short divisor weights on almost primes | [PDF](problems/P35-short-divisor-rigidity/short-divisor-rigidity.pdf) · [ZIP](problems/P35-short-divisor-rigidity/short-divisor-rigidity.zip) | [10.5281/zenodo.25206105](https://doi.org/10.5281/zenodo.25206105) |
+| [P36](problems/P36-sieve-interpolation-and-recovery/README.md) | Interpolation and singleton recovery in a continuous sieve model | [PDF](problems/P36-sieve-interpolation-and-recovery/sieve-interpolation-and-recovery.pdf) · [ZIP](problems/P36-sieve-interpolation-and-recovery/sieve-interpolation-and-recovery.zip) | [10.5281/zenodo.25218078](https://doi.org/10.5281/zenodo.25218078) |
+| [P37](problems/P37-four-stage-exponential-runge-kutta/README.md) | A finite test for order reduction in four-stage exponential Runge-Kutta methods | [PDF](problems/P37-four-stage-exponential-runge-kutta/WP2_trajectory.pdf) · [ZIP](problems/P37-four-stage-exponential-runge-kutta/WP2_trajectory_Zenodo.zip) | [10.5281/zenodo.25218125](https://doi.org/10.5281/zenodo.25218125) |
+| [P38](problems/P38-kinetic-flux-field-counts/README.md) | Sharp field counts for kinetic fluxes with a pressure-curl constraint | [PDF](problems/P38-kinetic-flux-field-counts/WP2_kinetic_fields.pdf) · [ZIP](problems/P38-kinetic-flux-field-counts/WP2_kinetic_fields_Zenodo.zip) | [10.5281/zenodo.25218156](https://doi.org/10.5281/zenodo.25218156) |
+| [P39](problems/P39-sieve-critical-floor-exponent/README.md) | The critical floor exponent in a continuous sieve model | [PDF](problems/P39-sieve-critical-floor-exponent/sieve-factor-floors.pdf) · [ZIP](problems/P39-sieve-critical-floor-exponent/sieve-factor-floors.zip) | [GitHub release](https://github.com/ffdm12138/FinitePGroupLab/releases/tag/p39-preprint-v1.0) |
+| [P40](problems/P40-centered-boost-defect-of-kinetic-fluxes/README.md) | A field-count threshold for the centered boost defect of two-point kinetic fluxes | [PDF](problems/P40-centered-boost-defect-of-kinetic-fluxes/WP2_boost_price.pdf) · [ZIP](problems/P40-centered-boost-defect-of-kinetic-fluxes/WP2_boost_price_Zenodo.zip) | [GitHub release](https://github.com/ffdm12138/FinitePGroupLab/releases/tag/p40-preprint-v1.0) |
+| [P41](problems/P41-shear-and-curl-defects-of-kinetic-fluxes/README.md) | Shear and curl defects of two-point kinetic fluxes: a sharp field-count trade-off | [PDF](problems/P41-shear-and-curl-defects-of-kinetic-fluxes/WP2_shear_curl.pdf) · [ZIP](problems/P41-shear-and-curl-defects-of-kinetic-fluxes/WP2_shear_curl_Zenodo.zip) | [GitHub release](https://github.com/ffdm12138/FinitePGroupLab/releases/tag/p41-preprint-v1.0) |
+| [P42](problems/P42-local-correction-of-rotational-advection/README.md) | Local correction of rotational advection: sharp axial bounds and a diagonal obstruction | [PDF](problems/P42-local-correction-of-rotational-advection/WP2_broadcast.pdf) · [ZIP](problems/P42-local-correction-of-rotational-advection/WP2_broadcast_Zenodo.zip) | [GitHub release](https://github.com/ffdm12138/FinitePGroupLab/releases/tag/p42-preprint-v1.0) |
+| [P43](problems/P43-eighth-order-gradient-radius/README.md) | A sharp radius bound for eighth-order gradients with work-neutral shear correction | [PDF](problems/P43-eighth-order-gradient-radius/WP2_gradient_radius.pdf) · [ZIP](problems/P43-eighth-order-gradient-radius/WP2_gradient_radius_Zenodo.zip) | [GitHub release](https://github.com/ffdm12138/FinitePGroupLab/releases/tag/p43-preprint-v1.0) |
+| [P44](problems/P44-four-test-bound-for-diagonal-shear/README.md) | A sharp four-test bound for diagonal shear in rotational advection | [PDF](problems/P44-four-test-bound-for-diagonal-shear/WP2_diagonal_cost.pdf) · [ZIP](problems/P44-four-test-bound-for-diagonal-shear/WP2_diagonal_cost_Zenodo.zip) | [GitHub release](https://github.com/ffdm12138/FinitePGroupLab/releases/tag/p44-preprint-v1.0) |
 
-The ZIP files match the public Zenodo archives. Each PDF is the exact paper
-inside its ZIP, rather than a separately processed copy. See the
-[SHA-256 list](releases/preprints.json) and each problem page for scope
-and reproduction instructions. The Zenodo records specify CC BY 4.0;
-respect the licenses and notices in each archive.
+For records with a Zenodo DOI, the ZIP mirrors the verified version archive.
+GitHub-first entries link their versioned prereleases instead. Each PDF is the
+exact frozen paper inside its ZIP. See the [SHA-256 list](releases/preprints.json)
+and each problem page for scope, reproduction, and any archive-specific terms.
 
-**Preprint mirrors and registered results are separate.** The mirrors document
-work already made public. Automated proof checks are not human peer review.
-Permission to mirror a paper is not a signed theorem review. The independent
-[formal register](releases/results.json) currently has no entries.
+**Preprints and registered results are separate.** Automated proof checks are
+not human peer review. Permission to publish a preprint is not a signed theorem
+review. The independent [formal register](releases/results.json) is unchanged.
 The odd-prime result does not settle the binary or general case of P01.
 
 ## Problems and registered results / 目录结构
@@ -119,12 +126,3 @@ licensed files without checking their redistribution terms.
 ## Mathematics lab platform
 
 [Platform source and entry points](lab-platform/README.md): coordinator, build and certification tools, and tests. The private mathematical corpus and runtime data are not included.
-
-
-## Additional preprints
-
-- [P36: Interpolation and singleton recovery in a continuous sieve model](problems/P36-sieve-interpolation-and-recovery/) ([Release](https://github.com/ffdm12138/FinitePGroupLab/releases/tag/p36-preprint-v1.0))
-- [P37: A finite test for order reduction in four-stage exponential Runge-Kutta methods](problems/P37-four-stage-exponential-runge-kutta/) ([Release](https://github.com/ffdm12138/FinitePGroupLab/releases/tag/p37-preprint-v1.0))
-- [P38: Sharp field counts for kinetic fluxes with a pressure-curl constraint](problems/P38-kinetic-flux-field-counts/) ([Release](https://github.com/ffdm12138/FinitePGroupLab/releases/tag/p38-preprint-v1.0))
-
-[File hashes](releases/preprints.json).
