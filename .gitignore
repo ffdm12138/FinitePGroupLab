@@ -88,3 +88,15 @@ Thumbs.db
 # Unreviewed drafts and staging stay outside public Git; curated papers/<paper-id>/ is allowlist-gated.
 /drafts/
 /staging/
+
+# Reviewed December 22 versioned Zenodo pairs.
+!/problems/P49-six-moment-triangular-grid/P49-six_moment_triangular_shear_and_walls.pdf
+!/problems/P49-six-moment-triangular-grid/P49_triangular_shear_and_walls_mathlib_and_numerical_evidence.zip
+!/problems/P52-straight-d2q9-time-inventory/P52-straight_d2q9_time_inventory.pdf
+!/problems/P52-straight-d2q9-time-inventory/P52_straight_d2q9_inventory_mathlib_and_numerical_evidence.zip
+!/problems/P53-normal-frattini-quotients/P53-article.pdf
+!/problems/P53-normal-frattini-quotients/P53-normal-frattini-quotients-final.zip
+!/problems/P54-second-derived-factor/P54-article.pdf
+!/problems/P54-second-derived-factor/P54-second-derived-factor-final.zip
+!/problems/P58-affine-divisor-incidence-rank/p58-affine-divisor-incidence-rank-v1.pdf
+!/problems/P58-affine-divisor-incidence-rank/p58-affine-divisor-incidence-rank-v1.zip

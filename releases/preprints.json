@@ -351,6 +351,91 @@
           "sha256": "6ff1fc6e200257b2c15207ca6315820a829a20970c8e35a2f55b5e002fb7a7fa"
         }
       ]
+    },
+    {
+      "problem": "P49",
+      "title": "Viscous stress and half-cell momentum in a six-moment triangular-grid fluid scheme",
+      "doi": "10.5281/zenodo.25458378",
+      "files": [
+        {
+          "path": "problems/P49-six-moment-triangular-grid/P49-six_moment_triangular_shear_and_walls.pdf",
+          "bytes": 240961,
+          "sha256": "0c9d32581815ecbad0fdc9f314d3feb23eac180bffeda8b13aa5ab10822840c1"
+        },
+        {
+          "path": "problems/P49-six-moment-triangular-grid/P49_triangular_shear_and_walls_mathlib_and_numerical_evidence.zip",
+          "bytes": 352065,
+          "sha256": "d7fd55bbba80da4a4920238c6d8bdea93c221e9b826bb6cdee9d62229d33d243"
+        }
+      ]
+    },
+    {
+      "problem": "P52",
+      "title": "A conservative time inventory at a straight D2Q9 refinement interface",
+      "doi": "10.5281/zenodo.25458558",
+      "files": [
+        {
+          "path": "problems/P52-straight-d2q9-time-inventory/P52-straight_d2q9_time_inventory.pdf",
+          "bytes": 260454,
+          "sha256": "c97149050e4b0668477b73e913b3c06c4c5e7023ac853d7e149d74143e3a3f12"
+        },
+        {
+          "path": "problems/P52-straight-d2q9-time-inventory/P52_straight_d2q9_inventory_mathlib_and_numerical_evidence.zip",
+          "bytes": 1445645,
+          "sha256": "b43444d76be945fcc60936d23c3896eda197fda84c2bee78cdec679d7e750c88"
+        }
+      ]
+    },
+    {
+      "problem": "P53",
+      "title": "Normal Frattini quotients and the derived length of weakly ab-maximal 2-groups",
+      "doi": "10.5281/zenodo.25458618",
+      "files": [
+        {
+          "path": "problems/P53-normal-frattini-quotients/P53-article.pdf",
+          "bytes": 399264,
+          "sha256": "44337120b157268e19f8f3a184ba9d154c801c2397333dad9a649fbcdfb810e3"
+        },
+        {
+          "path": "problems/P53-normal-frattini-quotients/P53-normal-frattini-quotients-final.zip",
+          "bytes": 497479,
+          "sha256": "0c4f1406c9c5578da05e9ef54d57e5296736c801a833ae04f2d93f90fb5421f1"
+        }
+      ]
+    },
+    {
+      "problem": "P54",
+      "title": "The second derived factor of a weakly ab-maximal p-group",
+      "doi": "10.5281/zenodo.25458631",
+      "files": [
+        {
+          "path": "problems/P54-second-derived-factor/P54-article.pdf",
+          "bytes": 330064,
+          "sha256": "70323f37c81939254bd044af6dcbd7992cbe4eee83fbf9970351dbfda5914d7f"
+        },
+        {
+          "path": "problems/P54-second-derived-factor/P54-second-derived-factor-final.zip",
+          "bytes": 689360,
+          "sha256": "c0268a25fcfe64eaacf29c27a26f919970354fc0d6fc186b460ff4f665978bb2"
+        }
+      ]
+    },
+    {
+      "problem": "P58",
+      "title": "A cube-root rank bound for divisor incidence on affine integer lines",
+      "doi": "10.5281/zenodo.25461092",
+      "files": [
+        {
+          "path": "problems/P58-affine-divisor-incidence-rank/p58-affine-divisor-incidence-rank-v1.pdf",
+          "bytes": 406083,
+          "sha256": "a8c5f58d596a67f2830b0793ca4bef2937ba46d9263c7e44dfb410a8c1bb5554"
+        },
+        {
+          "path": "problems/P58-affine-divisor-incidence-rank/p58-affine-divisor-incidence-rank-v1.zip",
+          "bytes": 1491419,
+          "sha256": "347bbef01a4b97c52b09808241a17dc10804b3dae3f563047f769fa4a907e58d"
+        }
+      ]
     }
   ]
 }
