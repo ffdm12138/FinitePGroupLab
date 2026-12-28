@@ -1,6 +1,6 @@
 # Versioned GitHub Release assets
 
-These eight pairs mirror the individual public Zenodo records. The server-reported SHA-256 and byte lengths agree with the downloaded Zenodo files. This list is for Release assets; the existing offline preprint manifest continues to pin only files tracked in Git. No formal theorem registration or human peer review is implied.
+The pairs listed below mirror the individual public Zenodo records. The server-reported SHA-256 and byte lengths agree with the downloaded Zenodo files. This list is for Release assets; the existing offline preprint manifest continues to pin only files tracked in Git. No formal theorem registration or human peer review is implied.
 
 | Problem | File | Bytes | SHA-256 |
 | --- | --- | ---: | --- |
@@ -20,3 +20,5 @@ These eight pairs mirror the individual public Zenodo records. The server-report
 | [P55](https://github.com/ffdm12138/FinitePGroupLab/releases/tag/p55-preprint-v1.0) | [p55-periodic-sieve-one-gap-r858-verified-companion.zip](https://github.com/ffdm12138/FinitePGroupLab/releases/download/p55-preprint-v1.0/p55-periodic-sieve-one-gap-r858-verified-companion.zip) | 725040 | `f821b9136c106b4f7e3fb7a71ce9ca70c92b04b25a32605258c9df10cdf8929e` |
 | [P58](https://github.com/ffdm12138/FinitePGroupLab/releases/tag/p58-preprint-v1.0) | [p58-affine-divisor-incidence-rank-v1.pdf](https://github.com/ffdm12138/FinitePGroupLab/releases/download/p58-preprint-v1.0/p58-affine-divisor-incidence-rank-v1.pdf) | 406083 | `a8c5f58d596a67f2830b0793ca4bef2937ba46d9263c7e44dfb410a8c1bb5554` |
 | [P58](https://github.com/ffdm12138/FinitePGroupLab/releases/tag/p58-preprint-v1.0) | [p58-affine-divisor-incidence-rank-v1.zip](https://github.com/ffdm12138/FinitePGroupLab/releases/download/p58-preprint-v1.0/p58-affine-divisor-incidence-rank-v1.zip) | 1491419 | `347bbef01a4b97c52b09808241a17dc10804b3dae3f563047f769fa4a907e58d` |
+| [P61](https://github.com/ffdm12138/FinitePGroupLab/releases/tag/p61-preprint-v1.0) | [shifted-product-rigidity-v1.pdf](https://github.com/ffdm12138/FinitePGroupLab/releases/download/p61-preprint-v1.0/shifted-product-rigidity-v1.pdf) | 350819 | `233271a983e9d3f0c3f45961316e1a2ca050e6ef13b3926274eb49456ae3a9d8` |
+| [P61](https://github.com/ffdm12138/FinitePGroupLab/releases/tag/p61-preprint-v1.0) | [shifted-product-rigidity-reproduction-v1.zip](https://github.com/ffdm12138/FinitePGroupLab/releases/download/p61-preprint-v1.0/shifted-product-rigidity-reproduction-v1.zip) | 897310 | `a22c64674ea6c02e37fa09f561fcf86351d5e7e545927577fdbcc56e7f73d56f` |
